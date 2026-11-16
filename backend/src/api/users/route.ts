@@ -173,82 +173,39 @@ export async function GET(request: Request) {
     }
 
     // Get user details from Prisma
-    const prismaUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      select: {
-        id: true,
-        email: true,
-        full_name: true,
-        phone_number: true,
-        user_type: true,
-        field_of_study: true,
-        bio: true,
-        institution: true,
-        location: true,
-        created_at: true,
-        updated_at: true,
-      },
-    });
+        const prismaUser = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: {
+            id: true,
+            email: true,
+            full_name: true,
+            phone_number: true,
+            user_type: true,
+            field_of_study: true,
+            bio: true,
+            institution: true,
+            location: true,
+            created_at: true,
+            updated_at: true,
+          },
+        });
 
-    if (!prismaUser) {
-      return new Response(JSON.stringify({ error: "User not found" }), {
-        status: 404,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-
-    // Keep the Prisma email in sync with Supabase Auth. When a user changes
-    // their email, Supabase only updates the auth email after the
-    // confirmation link is clicked. Mirror the confirmed email here.
-    try {
-      const adminClient = await getSupabaseAdminClient();
-      if (adminClient) {
-        const { data: supabaseUser } =
-          await adminClient.auth.admin.getUserById(user.id);
-        const supabaseEmail = supabaseUser?.user?.email;
-        if (supabaseEmail && supabaseEmail !== prismaUser.email) {
-          const oldEmail = prismaUser.email;
-          const synced = await prisma.user.update({
-            where: { id: user.id },
-            data: { email: supabaseEmail, updated_at: new Date() },
-            select: { email: true },
+        if (!prismaUser) {
+          return new Response(JSON.stringify({ error: "User not found" }), {
+            status: 404,
+            headers: { "Content-Type": "application/json" },
           });
-          prismaUser.email = synced.email;
-
-          const userAgent = request.headers.get("user-agent") || "Unknown";
-          const ipAddress =
-            request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-            "Unknown";
-          try {
-            await prisma.auditLog.create({
-              data: {
-                user_id: user.id,
-                action: "EMAIL_CHANGED",
-                resource: "USER_ACCOUNT",
-                resource_id: user.id,
-                ip_address: ipAddress,
-                device_info: userAgent,
-                payload: { old_email: oldEmail, new_email: supabaseEmail },
-              },
-            });
-          } catch (auditError) {
-            logger.error("Failed to log email change to audit log:", auditError);
-          }
         }
-      }
-    } catch (syncError) {
-      logger.error("Failed to sync email from Supabase:", syncError);
-    }
 
-    return new Response(
-      JSON.stringify({
-        user: prismaUser,
-      }),
-      {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
+        return new Response(
+          JSON.stringify({
+            user: prismaUser,
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        );
   } catch (error) {
     console.error("Error getting user details:", error);
     return new Response(JSON.stringify({ error: "Internal server error" }), {

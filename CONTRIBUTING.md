@@ -327,7 +327,7 @@ test(auth): add login flow tests
 
 ## Additional Resources
 
-- [WorkContext Architecture](CODEBASE_ANALYSIS.md)
+- [WorkContext Architecture](docs/CODEBASE_ANALYSIS.md)
 - [Development Roadmap](ROADMAP.md)
 - [Backend README](backend/README.md)
 - [Frontend README](frontend/README.md)

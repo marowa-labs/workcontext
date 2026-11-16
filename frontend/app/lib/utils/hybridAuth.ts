@@ -45,6 +45,7 @@ export async function signUpWithEmail(
     selected_plan?: string;
     affiliate_ref?: string;
   },
+  turnstileToken?: string,
 ): Promise<{
   success: boolean;
   user: any;
@@ -66,6 +67,7 @@ export async function signUpWithEmail(
           email,
           password,
           ...userData,
+          turnstileToken,
         }),
       },
     );
@@ -98,6 +100,7 @@ export async function signInWithEmail(
   email: string,
   password: string,
   rememberMe: boolean = false,
+  turnstileToken?: string,
 ): Promise<{ success: boolean; user: any; userData: any }> {
   try {
     const sanitizedEmail = email.trim().toLowerCase();
@@ -185,6 +188,7 @@ export async function signInWithEmail(
         },
         body: JSON.stringify({
           idToken,
+          turnstileToken,
         }),
       },
     );

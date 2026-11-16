@@ -220,6 +220,23 @@ const SignupPage: React.FC = () => {
   const [socialLoading, setSocialLoading] = React.useState(false);
   // Add debounce timer ref
   const validationTimerRef = React.useRef<NodeJS.Timeout | null>(null);
+  // Turnstile token state
+  const [turnstileToken, setTurnstileToken] = React.useState<string | null>(null);
+
+  // Handle Turnstile token callback
+  const onTurnstileVerify = (token: string) => {
+    setTurnstileToken(token);
+  };
+
+  // Handle Turnstile expiry
+  const onTurnstileExpired = () => {
+    setTurnstileToken(null);
+  };
+
+  // Handle Turnstile error
+  const onTurnstileError = () => {
+    setTurnstileToken(null);
+  };
 
   // Check for OAuth callback data when component mounts
   React.useEffect(() => {
@@ -545,7 +562,7 @@ const SignupPage: React.FC = () => {
         const result = await hybridSignUpWithEmail(data.email, data.password, {
           full_name: data.fullName,
           selected_plan: selectedPlan || "free",
-        });
+        }, turnstileToken);
 
         // Store the user ID for the survey step
         const newUserId = result.user ? result.user.id : null;
@@ -1014,6 +1031,9 @@ const SignupPage: React.FC = () => {
           <div
             className="cf-turnstile"
             data-sitekey="0x4AAAAAAE8xMaqmdgV1RuFO"
+            data-callback={onTurnstileVerify}
+            data-expired-callback={onTurnstileExpired}
+            data-error-callback={onTurnstileError}
           ></div>
         </div>
 

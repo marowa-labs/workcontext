@@ -49,6 +49,25 @@ export function useMentions({ editor, workspaceId }: UseMentionsProps) {
     (item: MentionItem) => {
       if (!editor || !range) return;
 
+      // Validate the range still has a valid parent node in the document
+      // to prevent InvalidNodeTypeError: selectNode on Range with no parent
+      try {
+        const node = editor.state.doc.nodeAt(range.from);
+        if (!node) {
+          setIsOpen(false);
+          setQuery("");
+          setItems([]);
+          setRange(null);
+          return;
+        }
+      } catch {
+        setIsOpen(false);
+        setQuery("");
+        setItems([]);
+        setRange(null);
+        return;
+      }
+
       const mentionText = `@${item.title}`;
       const isExternalTool = item.category === "integration" && item.external_url;
 
@@ -163,6 +182,12 @@ export function useMentions({ editor, workspaceId }: UseMentionsProps) {
       if (match) {
         const queryText = match[1];
         const startPos = from - queryText.length - 1; // -1 for @
+
+        // Validate the range position is within the document bounds
+        if (startPos < 0 || from > editor.state.doc.content.size) {
+          setIsOpen(false);
+          return;
+        }
 
         setQuery(queryText);
         setRange({ from: startPos, to: from });

@@ -13,7 +13,7 @@ export type CookieConsent = {
 };
 
 export function readConsent(): CookieConsent | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || typeof localStorage === "undefined") return null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? (JSON.parse(raw) as CookieConsent) : null;

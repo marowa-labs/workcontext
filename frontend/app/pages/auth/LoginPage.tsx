@@ -94,6 +94,8 @@ const LoginPage: React.FC = () => {
   const [isEmailNotConfirmed, setIsEmailNotConfirmed] = React.useState(false);
   const [selectedPlan, setSelectedPlan] = React.useState<string | null>(null);
   const [redirectPath, setRedirectPath] = React.useState<string | null>(null);
+  // Turnstile token state
+  const [turnstileToken, setTurnstileToken] = React.useState<string | null>(null);
 
   const {
     register,
@@ -121,6 +123,21 @@ const LoginPage: React.FC = () => {
     }
   }, [searchParams]);
 
+  // Handle Turnstile token callback
+  const onTurnstileVerify = (token: string) => {
+    setTurnstileToken(token);
+  };
+
+  // Handle Turnstile expiry
+  const onTurnstileExpired = () => {
+    setTurnstileToken(null);
+  };
+
+  // Handle Turnstile error
+  const onTurnstileError = () => {
+    setTurnstileToken(null);
+  };
+
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     setError(null);
@@ -134,6 +151,7 @@ const LoginPage: React.FC = () => {
         data.email,
         data.password,
         data.rememberMe,
+        turnstileToken,
       );
 
       if (result.user) {
@@ -421,6 +439,9 @@ const LoginPage: React.FC = () => {
           <div
             className="cf-turnstile"
             data-sitekey="0x4AAAAAAE8xMaqmdgV1RuFO"
+            data-callback={onTurnstileVerify}
+            data-expired-callback={onTurnstileExpired}
+            data-error-callback={onTurnstileError}
           ></div>
         </div>
       </form>

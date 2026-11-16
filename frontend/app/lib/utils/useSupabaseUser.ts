@@ -2,6 +2,21 @@ import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { supabase } from "../supabase/client";
 import { getIdToken } from "./supabaseAuth";
 
+let pendingUserRequest: ReturnType<typeof supabase.auth.getUser> | null = null;
+
+async function getUserOnce() {
+  const request =
+    pendingUserRequest ?? (pendingUserRequest = supabase.auth.getUser());
+
+  try {
+    return await request;
+  } finally {
+    if (pendingUserRequest === request) {
+      pendingUserRequest = null;
+    }
+  }
+}
+
 /**
  * Supabase User Hook
  * Replaces supabase useUser hook
@@ -22,7 +37,7 @@ export function useSupabaseUser() {
   const fetchUser = useCallback(async () => {
     try {
       console.log("Fetching user from Supabase");
-      const { data, error } = await supabase.auth.getUser();
+      const { data, error } = await getUserOnce();
       if (error) {
         // Check if it's just a missing session (not logged in)
         if (

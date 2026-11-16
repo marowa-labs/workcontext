@@ -10,8 +10,15 @@ import {
   FileText,
   CheckCircle,
   ArrowRight,
+  ArrowUpRight,
   Sparkles,
   Github,
+  Slack,
+  Figma,
+  Blocks,
+  PanelsTopLeft,
+  Trello,
+  Check,
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../../components/ui/button";
@@ -24,7 +31,6 @@ import {
   useReducedMotion,
   type Variants,
 } from "framer-motion";
-import AuraObject3D from "../../components/AuraObject3D";
 import * as Sentry from "@sentry/nextjs";
 
 // ─── Aura Design Tokens ─────────────────────────────────────────────────────
@@ -41,6 +47,194 @@ const reveal: Variants = {
     transition: { duration: 0.9, ease: EASE, delay: i * 0.12 },
   }),
 };
+
+function IntegrationNetwork({ reduceMotion }: { reduceMotion: boolean }) {
+  const integrations = [
+    {
+      name: "Slack",
+      icon: <Slack className="h-6 w-6 text-[#36c5f0]" />,
+      position: "left-[11%] top-[24%]",
+    },
+    {
+      name: "GitHub",
+      icon: <Github className="h-6 w-6 text-white" />,
+      position: "left-[41%] top-[3%]",
+    },
+    {
+      name: "Jira",
+      icon: <Blocks className="h-6 w-6 text-[#579dff]" />,
+      position: "left-[75%] top-[17%]",
+    },
+    {
+      name: "Notion",
+      icon: <span className="font-serif text-2xl font-bold text-white">N</span>,
+      position: "left-[88%] top-[43%]",
+    },
+    {
+      name: "Figma",
+      icon: <Figma className="h-6 w-6 text-[#f24e1e]" />,
+      position: "left-[72%] top-[73%]",
+    },
+    {
+      name: "Projects",
+      icon: <PanelsTopLeft className="h-6 w-6 text-[#a78bfa]" />,
+      position: "left-[12%] top-[68%]",
+    },
+  ];
+
+  return (
+    <div
+      aria-label="WorkContext connects tools like Slack, GitHub, Jira, Notion, and Figma"
+      className="relative h-[230px] w-full max-w-[410px] sm:h-[260px] md:h-[280px]"
+      role="img"
+    >
+      <div className="absolute inset-[12%] rounded-full bg-cyan-400/[0.08] blur-3xl" />
+      <svg
+        aria-hidden="true"
+        className="absolute inset-0 h-full w-full overflow-visible"
+        viewBox="0 0 400 270"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id="integration-line" x1="30" y1="30" x2="370" y2="250">
+            <stop stopColor="#22d3ee" stopOpacity=".12" />
+            <stop offset=".5" stopColor="#22d3ee" stopOpacity=".75" />
+            <stop offset="1" stopColor="#8b5cf6" stopOpacity=".28" />
+          </linearGradient>
+          <filter id="integration-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g
+          stroke="url(#integration-line)"
+          strokeWidth="1.2"
+          filter="url(#integration-glow)"
+        >
+          <path d="M200 135 C150 116 102 73 45 64" />
+          <path d="M200 135 C184 93 178 54 164 25" />
+          <path d="M200 135 C239 99 270 68 310 50" />
+          <path d="M200 135 C265 131 315 128 365 122" />
+          <path d="M200 135 C250 171 268 202 300 217" />
+          <path d="M200 135 C147 168 106 192 67 205" />
+        </g>
+        <circle cx="200" cy="135" r="44" fill="#22d3ee" fillOpacity=".08" />
+        <circle cx="200" cy="135" r="31" fill="#22d3ee" fillOpacity=".08" />
+      </svg>
+
+      {integrations.map((integration, index) => (
+        <motion.div
+          key={integration.name}
+          aria-hidden="true"
+          animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
+          transition={{
+            duration: 3 + (index % 3) * 0.5,
+            repeat: Infinity,
+            ease: "easeInOut",
+            delay: index * 0.12,
+          }}
+          className={`absolute z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-xl border border-white/20 bg-[#0a1018]/90 shadow-[0_0_24px_rgba(34,211,238,0.2)] sm:h-11 sm:w-11 ${integration.position}`}
+        >
+          {integration.icon}
+        </motion.div>
+      ))}
+
+      <div className="absolute left-1/2 top-1/2 z-20 flex h-12 w-[76px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-xl border border-cyan-200/50 bg-[#07111c]/95 shadow-[0_0_28px_rgba(34,211,238,0.3)]">
+        <span className="bg-gradient-to-br from-cyan-300 to-violet-400 bg-clip-text text-sm font-bold text-transparent">
+          W
+        </span>
+        <span className="text-[8px] font-medium tracking-wide text-white">
+          WorkContext
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ProductPreview() {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute left-1/2 top-[78%] z-10 hidden h-[360px] w-[min(580px,88vw)] -translate-x-1/2 overflow-hidden rounded-[18px] border border-cyan-200/30 bg-[#080d15] shadow-[0_-8px_80px_rgba(34,211,238,0.16),0_0_45px_rgba(124,58,237,0.12)] [transform:translateX(-50%)_perspective(1100px)_rotateX(5deg)] sm:block lg:top-[70%]"
+    >
+      <div className="flex h-8 items-center justify-between border-b border-white/10 px-3">
+        <div className="flex items-center gap-2">
+          <span className="bg-gradient-to-br from-cyan-300 to-violet-400 bg-clip-text text-[10px] font-bold text-transparent">
+            W
+          </span>
+          <span className="text-[9px] font-semibold text-white/85">
+            WorkContext
+          </span>
+        </div>
+        <span className="text-[9px] font-medium text-white/80">UI Dashboard</span>
+        <div className="flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
+          <span className="h-1.5 w-1.5 rounded-full bg-white/25" />
+          <span className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
+        </div>
+      </div>
+      <div className="grid h-full grid-cols-[112px_minmax(0,1fr)_138px]">
+        <aside className="border-r border-white/10 p-2.5">
+          <div className="mb-3 flex items-center gap-1.5 rounded-md bg-white/[0.08] px-2 py-1.5 text-[8px] text-white/90">
+            <PanelsTopLeft className="h-3 w-3 text-cyan-300" />
+            Dashboard
+          </div>
+          <p className="mb-2 text-[7px] uppercase tracking-wider text-white/35">
+            Workspace
+          </p>
+          <div className="space-y-2 text-[8px] text-white/55">
+            <p className="flex items-center gap-1.5">
+              <Search className="h-3 w-3" /> Ask anything
+            </p>
+            <p className="flex items-center gap-1.5">
+              <Trello className="h-3 w-3" /> Projects
+            </p>
+            <p className="flex items-center gap-1.5">
+              <FileText className="h-3 w-3" /> Documents
+            </p>
+          </div>
+        </aside>
+        <div className="p-3">
+          <div className="mb-2 flex items-center gap-1.5 text-[8px] text-cyan-100/70">
+            <Sparkles className="h-3 w-3 text-cyan-300" />
+            AI prompt
+          </div>
+          <div className="rounded-lg border border-cyan-200/40 bg-[#0d1620] p-2.5">
+            <p className="mb-2 text-[10px] font-medium text-white">
+              Where did we stand on the migration?
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              <span className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-2 py-0.5 text-[7px] text-emerald-100/80">
+                Slack Thread
+              </span>
+              <span className="rounded-full border border-indigo-300/25 bg-indigo-300/10 px-2 py-0.5 text-[7px] text-indigo-100/80">
+                GitHub PR
+              </span>
+            </div>
+          </div>
+          <div className="mt-2 flex items-center gap-1.5 text-[8px] text-white/50">
+            <Check className="h-3 w-3 text-cyan-300" />
+            Answer grounded in 2 sources
+          </div>
+        </div>
+        <aside className="border-l border-white/10 p-2.5">
+          <p className="mb-2 text-[8px] font-medium text-white/70">Answer</p>
+          <div className="rounded-lg border border-emerald-200/25 bg-emerald-300/[0.07] p-2">
+            <p className="mb-2 text-[8px] leading-relaxed text-white/75">
+              The team agreed to move in phases, starting with shared files.
+            </p>
+            <span className="rounded-full border border-emerald-200/20 px-1.5 py-0.5 text-[7px] text-emerald-100/75">
+              Slack Thread
+            </span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // Hero Section Component
@@ -68,179 +262,119 @@ function HeroSection() {
   return (
     <section
       ref={ref}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#111111]"
+      className="relative isolate min-h-[760px] overflow-hidden bg-[#05080f] sm:min-h-[calc(100svh-44px)]"
     >
-      {/* 3D centerpiece */}
-      <div className="absolute inset-0 z-0">
-        <AuraObject3D />
-      </div>
-
-      {/* Overlays */}
-      <div className="absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,rgba(17,17,17,0.35)_0%,rgba(17,17,17,0.85)_70%,#111111_100%)]" />
-      <div className="absolute inset-0 z-[1] bg-gradient-to-b from-[#111111]/60 via-transparent to-[#111111]" />
-
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_68%_78%,rgba(0,185,190,0.2),transparent_38%),radial-gradient(ellipse_at_82%_60%,rgba(52,106,210,0.12),transparent_40%),linear-gradient(180deg,#070a11_0%,#05080f_72%,#061117_100%)]" />
       <motion.div
         style={
           reduceMotion ? undefined : { y: contentY, opacity: contentOpacity }
         }
-        className="relative z-10 container-custom text-center"
+        className="relative z-20 mx-auto grid w-full max-w-[1200px] grid-cols-1 items-start gap-5 px-[clamp(24px,10.7vw,110px)] pt-6 sm:pt-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-4"
       >
-        {/* Ghost outline title */}
-        <h1
-          aria-hidden
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[11vw] lg:text-[9rem] font-bold text-transparent whitespace-nowrap select-none pointer-events-none"
-          style={{ WebkitTextStroke: "1px rgba(34,211,238,0.14)" }}
-        >
-          WorkContext
-        </h1>
-
-        <motion.p
-          variants={reveal}
-          initial="hidden"
-          animate="visible"
-          custom={0}
-          className="text-xs md:text-sm uppercase tracking-[0.35em] text-[#22d3ee] mb-6"
-        >
-          The Context-Aware Workspace
-        </motion.p>
-
-        <motion.h2
-          variants={reveal}
-          initial="hidden"
-          animate="visible"
-          custom={1}
-          className="text-4xl md:text-6xl lg:text-7xl font-bold text-[#f4f4f2] leading-[1.05] mb-6"
-        >
-          Your Workspace,
-          <br />
-          <span className="text-[#22d3ee]">Truly Understood.</span>
-        </motion.h2>
-
-        <motion.p
-          variants={reveal}
-          initial="hidden"
-          animate="visible"
-          custom={2}
-          className="text-lg md:text-xl text-[rgba(244,244,242,0.55)] max-w-2xl mx-auto mb-10 leading-relaxed"
-        >
-          The open-source productivity workspace that connects your docs, tasks,
-          and team. No more searching. No more organizing. Just productive flow.
-        </motion.p>
-
-        <motion.div
-          variants={reveal}
-          initial="hidden"
-          animate="visible"
-          custom={3}
-          className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-10"
-        >
-          <Button
-            asChild
-            size="lg"
-            className="rounded-none bg-[#22d3ee] text-[#0b0b0b] hover:bg-[#67e8f9] font-semibold px-8 py-6 text-lg transition-all duration-300"
-            onMouseEnter={(e) => {
-              e.currentTarget.style.boxShadow = `0 0 40px ${ACCENT_GLOW}`;
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.boxShadow = "none";
-            }}
-          >
-            <Link href="/signup" className="flex items-center">
-              Start For Free
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="rounded-none border-[rgba(255,255,255,0.16)] text-[#f4f4f2] bg-white/[0.03] hover:bg-white/[0.08] px-8 py-6 text-lg transition-all duration-300"
-          >
-            <a
-              href="https://github.com/marowa-labs/workcontext"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center"
-            >
-              <Github className="mr-2 h-5 w-5" />
-              GitHub
-            </a>
-          </Button>
-        </motion.div>
-
-        {/* Trust indicators */}
-        <motion.div
-          variants={reveal}
-          initial="hidden"
-          animate="visible"
-          custom={4}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-[rgba(244,244,242,0.45)]"
-        >
-          <div className="flex items-center gap-2">
-            <div className="flex -space-x-2">
-              {[
-                "from-[#22d3ee] to-[#0ea5e9]",
-                "from-[#a78bfa] to-[#8b5cf6]",
-                "from-[#f472b6] to-[#ec4899]",
-              ].map((grad, i) => (
-                <div
-                  key={i}
-                  className={`w-6 h-6 rounded-full bg-gradient-to-br ${grad} flex items-center justify-center ring-2 ring-[#111111]`}
-                >
-                  <Users className="h-3 w-3 text-white" />
-                </div>
-              ))}
-            </div>
-            <span>Trusted by productive teams worldwide</span>
-          </div>
-          <div className="hidden sm:block w-1 h-1 bg-[rgba(255,255,255,0.16)]" />
-          <div className="flex items-center gap-1">
-            <CheckCircle className="h-4 w-4 text-[#22d3ee]" />
-            <span>No credit card required</span>
-          </div>
-        </motion.div>
-
-        {/* Product Hunt Badge */}
-        <motion.div
-          variants={reveal}
-          initial="hidden"
-          animate="visible"
-          custom={5}
-          className="mt-8 flex justify-center"
-        >
-          <a
-            href="https://www.producthunt.com/products/workcontext?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-workcontext"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <img
-              alt="WorkContext - Open-source AI workspace connecting Slack, Notion, Jira etc | Product Hunt"
-              width="250"
-              height="54"
-              src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1262611&amp;theme=neutral&amp;t=1790608728786"
-            />
-          </a>
-        </motion.div>
-      </motion.div>
-
-      {/* Scroll indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 1 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2"
-      >
-        <span className="text-[10px] uppercase tracking-[0.3em] text-[rgba(244,244,242,0.32)]">
-          Scroll
-        </span>
-        <div className="w-px h-12 bg-gradient-to-b from-[#22d3ee] to-transparent relative overflow-hidden">
+        <div className="relative z-20 pt-1">
           <motion.div
-            className="absolute top-0 left-0 w-full h-4 bg-[#22d3ee]"
-            animate={{ y: [-16, 48] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          />
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={0}
+            className="mb-2.5 inline-flex items-center rounded-full border border-cyan-200/15 bg-cyan-200/[0.07] px-2.5 py-1 text-[9px] font-medium uppercase tracking-wide text-cyan-100/80"
+          >
+            MIT open source <span className="mx-1.5 text-cyan-100/35">•</span>
+            Self-hostable <span className="mx-1.5 text-cyan-100/35">•</span> BYOK
+          </motion.div>
+
+          <motion.h1
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={1}
+            className="mb-2.5 text-[clamp(2rem,4vw,3rem)] font-bold leading-[1.03] tracking-[-0.035em] text-white"
+          >
+            Your Team’s Memory,
+            <br />
+            <span className="text-[#22d3ee]">Finally Searchable.</span>
+          </motion.h1>
+
+          <motion.p
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={2}
+            className="max-w-[410px] text-[13px] leading-[1.45] text-white/70"
+          >
+            WorkContext connects Slack, GitHub, Jira, Notion, and Figma into one
+            context-aware workspace. Ask questions, search across tool files,
+            and get answers backed by source citations.
+          </motion.p>
+
+          <motion.div
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={3}
+            className="mt-4 flex flex-wrap items-center gap-2.5"
+          >
+            <Button
+              asChild
+              size="sm"
+              className="h-8 rounded-md bg-[#22d3ee] px-3.5 text-[12px] font-semibold text-[#041016] shadow-[0_0_28px_rgba(34,211,238,0.32)] transition-all hover:bg-cyan-200"
+            >
+              <Link href="/signup" className="flex items-center">
+                Start for Free
+                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="h-8 rounded-md border-white/30 bg-[#080c14]/70 px-3.5 text-[12px] text-white hover:bg-white/10 hover:text-white"
+            >
+              <a
+                href="https://github.com/marowa-labs/workcontext"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center"
+              >
+                GitHub
+                <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
+              </a>
+            </Button>
+          </motion.div>
+
+          <motion.div
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={4}
+            className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-white/65"
+          >
+            {["No credit card required", "Self-Hostable", "End-to-End Encrypted"].map(
+              (label) => (
+                <span key={label} className="inline-flex items-center gap-1">
+                  <CheckCircle className="h-3 w-3 text-white/75" />
+                  {label}
+                </span>
+              ),
+            )}
+          </motion.div>
         </div>
+
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={reveal}
+          custom={2}
+          className="relative z-10 flex justify-center lg:pt-2"
+        >
+          <IntegrationNetwork reduceMotion={!!reduceMotion} />
+        </motion.div>
       </motion.div>
+
+      <div className="pointer-events-none absolute right-[7%] top-[76%] z-10 hidden text-white/50 sm:block">
+        <Sparkles className="h-8 w-8" />
+      </div>
+      <ProductPreview />
     </section>
   );
 }
