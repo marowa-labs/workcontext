@@ -5,7 +5,6 @@ import { SecretsService } from "./secrets-service";
 import { OTPEmailTemplate } from "../templates/emails/OTPEmailTemplate";
 import { WelcomeEmailTemplate } from "../templates/emails/WelcomeEmailTemplate";
 import { NotificationEmailTemplate } from "../templates/emails/NotificationEmailTemplate";
-import { TeamInvitationEmailTemplate } from "../templates/emails/TeamInvitationEmailTemplate";
 import { SecurityEmailTemplate } from "../templates/emails/SecurityEmailTemplate";
 import { PasswordResetEmailTemplate } from "../templates/emails/PasswordResetEmailTemplate";
 
@@ -124,26 +123,6 @@ export class EmailService {
         title,
         message,
         dashboardUrl: `${process.env.FRONTEND_URL || "https://www.workcontext.me"}/dashboard`,
-      }),
-    );
-  }
-
-  // Send team/workspace invitation email (branded)
-  static async sendTeamInvitationEmail(
-    to: string,
-    inviterName: string,
-    workspaceName: string,
-    invitationLink: string,
-    role?: string,
-  ): Promise<boolean> {
-    return send(
-      to,
-      `You've been invited to join ${workspaceName} on WorkContext`,
-      TeamInvitationEmailTemplate({
-        inviterName,
-        workspaceName,
-        invitationLink,
-        role,
       }),
     );
   }
