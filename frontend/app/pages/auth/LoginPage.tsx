@@ -151,7 +151,7 @@ const LoginPage: React.FC = () => {
         data.email,
         data.password,
         data.rememberMe,
-        turnstileToken,
+        turnstileToken ?? undefined,
       );
 
       if (result.user) {

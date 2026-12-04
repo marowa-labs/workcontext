@@ -3,6 +3,7 @@ import { EmailService } from "../../services/emailService";
 import { EmailOctopusService } from "../../services/emailOctopusService";
 import { SessionService } from "../../services/sessionService";
 import { SecurityNotificationService } from "../../services/securityNotificationService";
+import { SignupProvisioningService } from "../../services/signupProvisioningService";
 import { getSupabaseAdminClient } from "../../lib/supabase/client";
 import logger from "../../monitoring/logger";
 import { Request, Response } from "express";
@@ -94,9 +95,20 @@ async function recordUserSession(
   }
 }
 
+const signupAccepted = {
+  success: true,
+  message: "If your email needs verification, check your inbox. You can also sign in.",
+};
+
 // Hybrid signup route - uses Supabase Auth for authentication and Supabase for user data
 export async function POST(req: Request, res: Response) {
   try {
+    const started = performance.now();
+    const acceptSignup = async () => {
+      // Give successful and duplicate requests the same minimum response duration.
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, 1500 - (performance.now() - started))));
+      return res.status(202).json(signupAccepted);
+    };
     let {
       email,
       password,
@@ -123,14 +135,21 @@ export async function POST(req: Request, res: Response) {
       otp_method = "email";
     }
 
-    if (!email) {
+    if (typeof email !== "string" || email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return res.status(400).json({
         success: false,
-        message: "Email is required",
+        message: "Enter a valid email address",
       });
     }
 
-    const sanitizedEmail = email.trim();
+    if (typeof password !== "string" || password.length < 8) {
+      return res.status(400).json({ success: false, message: "Use at least 8 characters for the password." });
+    }
+    if (full_name !== undefined && (typeof full_name !== "string" ||
+      !full_name.trim() || full_name.trim().length > 100 || /[\u0000-\u001f\u007f-\u009f]/u.test(full_name))) {
+      return res.status(400).json({ success: false, message: "Enter a valid name of up to 100 characters." });
+    }
+    const sanitizedEmail = email.trim().toLowerCase();
 
     // Format phone number to E.164 format if it's a phone signup
     let formattedPhoneNumber = phone_number;
@@ -162,111 +181,63 @@ export async function POST(req: Request, res: Response) {
       selected_plan,
     });
 
-    // Create user using hybrid auth service
-    let supabaseUser, dbUser;
+    // Create the auth account, then durably queue its application profile.
+    let supabaseUser;
     try {
-      const result = await AuthService.createUser({
+      supabaseUser = await AuthService.createAuthUser({
         email: sanitizedEmail,
         password,
-        fullName: full_name,
+        fullName: full_name?.trim(),
         phoneNumber: formattedPhoneNumber,
         otpMethod: otp_method,
       });
-      supabaseUser = result.supabaseUser;
-      dbUser = result.dbUser;
     } catch (createUserError: any) {
       logger.error(
         "Failed to create user in hybrid auth service:",
         createUserError,
       );
-      // If user already exists, return 409 Conflict status
+      // Duplicate and accepted signup requests share the public response.
       if (
         createUserError.code === "USER_EXISTS" ||
         createUserError.message?.includes("User already registered")
       ) {
-        return res.status(409).json({
-          success: false,
-          message:
-            "An account with this email already exists. Please log in instead.",
-          code: "USER_EXISTS",
-        });
+        return acceptSignup();
       }
       // If user creation fails, we should not proceed with the signup flow
       // Return an error response to prevent the frontend from continuing
       return res.status(500).json({
         success: false,
-        message: createUserError.message || "Failed to create user account",
+        message: "Unable to process signup. Please try again.",
       });
     }
 
-    // Set custom claims for role-based access
-    await AuthService.setCustomClaims(supabaseUser.id, {
-      role: user_type || "user",
-      plan: selected_plan || "free",
-    });
+    try {
+      await SignupProvisioningService.enqueue(supabaseUser.id);
+    } catch (queueError) {
+      logger.error("Failed to queue signup profile provisioning", {
+        userId: supabaseUser.id,
+        error: queueError instanceof Error ? queueError.message : String(queueError),
+      });
 
-    // Check if we have a valid database user before proceeding
-    if (!dbUser) {
-      // If we don't have a valid database user, clean up the Supabase Auth user
       try {
         const adminClient = await getSupabaseAdminClient();
-        if (adminClient) {
-          await adminClient.auth.admin.deleteUser(supabaseUser.id);
-          logger.info(
-            "Cleaned up Supabase Auth user due to missing database user",
-            {
-              userId: supabaseUser.id,
-            },
-          );
-        }
+        if (!adminClient) throw new Error("Supabase admin client is not configured");
+        const { error: deleteError } = await adminClient.auth.admin.deleteUser(supabaseUser.id);
+        if (deleteError) throw deleteError;
       } catch (deleteError) {
-        logger.error(
-          "Failed to cleanup Supabase Auth user due to missing database user",
-          {
-            error:
-              deleteError instanceof Error
-                ? deleteError.message
-                : String(deleteError),
-            userId: supabaseUser.id,
-          },
-        );
+        logger.error("Failed to cleanup auth user after provisioning queue failure", {
+          error: deleteError instanceof Error ? deleteError.message : String(deleteError),
+          userId: supabaseUser.id,
+        });
       }
+
       return res.status(500).json({
         success: false,
-        message: "Failed to create user account. Please try again.",
+        message: "Unable to process signup. Please try again.",
       });
     }
 
-    // Email confirmation is handled by Supabase's built-in auth email.
-    // AuthService.createUser calls supabase.auth.signUp with
-    // emailRedirectTo: /auth/callback, so Supabase sends a confirmation
-    // link to the user. No custom OTP / Plunk email is sent here.
-
-    // Supabase only returns a session (and sets email_confirmed_at)
-    // immediately when "Confirm email" is disabled. When it's enabled,
-    // the user must confirm via email first, so no session is returned.
-    const needsVerification = !supabaseUser?.email_confirmed_at;
-
-    // Record session and login history
-    await recordUserSession(supabaseUser.id, req);
-
-    // Return success response with proper flags for frontend
-    const userData = {
-      id: supabaseUser.id,
-      email: supabaseUser.email,
-      displayName: (supabaseUser.user_metadata as any)?.full_name || null,
-      phoneNumber: (supabaseUser.user_metadata as any)?.phone_number || null,
-    };
-
-    return res.status(200).json({
-      success: true,
-      message: needsVerification
-        ? "User created successfully. Please check your email to confirm your account."
-        : "User created successfully.",
-      user: userData,
-      otpSent: false,
-      needsVerification,
-    });
+    return acceptSignup();
   } catch (error: any) {
     logger.error("Hybrid signup error:", {
       error: error.message,
@@ -282,7 +253,9 @@ export async function POST(req: Request, res: Response) {
 // Hybrid complete signup route - updates user profile with survey data and creates subscription
 export async function POST_COMPLETE_SIGNUP(req: Request, res: Response) {
   try {
-    const { userId, surveyData, selectedPlan } = req.body as {
+    const authUser = (req as any).user;
+    const userId = authUser.id;
+    const { surveyData, selectedPlan } = req.body as {
       userId: string;
       surveyData: {
         userRole: string;
@@ -316,6 +289,8 @@ export async function POST_COMPLETE_SIGNUP(req: Request, res: Response) {
       throw new Error("Supabase service not properly configured");
     }
 
+    await SignupProvisioningService.ensureUserRecord(authUser);
+
     // Update user profile with survey data in Supabase Auth
     const updateData: any = {
       data: {
@@ -330,7 +305,7 @@ export async function POST_COMPLETE_SIGNUP(req: Request, res: Response) {
     };
 
     const { data: updatedUser, error: updateError } =
-      await adminClient.auth.admin.updateUserById(userId, updateData);
+      await adminClient.auth.admin.updateUserById(userId, { user_metadata: updateData.data });
 
     if (updateError) {
       logger.error("Failed to update user profile:", updateError);
@@ -343,28 +318,22 @@ export async function POST_COMPLETE_SIGNUP(req: Request, res: Response) {
     logger.info("User profile updated successfully:", updatedUser.user?.id);
 
     // Update user in database with survey data
-    try {
-      const { prisma } = await import("../../lib/prisma");
+    const { prisma } = await import("../../lib/prisma");
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        user_role: surveyData.userRole,
+        heard_about_platform: surveyData.heardAboutPlatform,
+        user_goal: surveyData.userGoal,
+        main_job: surveyData.mainJob,
+        user_type: surveyData.userType,
+        field_of_study: surveyData.fieldOfStudy,
+        survey_completed: true,
+        updated_at: new Date(),
+      },
+    });
 
-      await prisma.user.update({
-        where: { id: userId },
-        data: {
-          user_role: surveyData.userRole,
-          heard_about_platform: surveyData.heardAboutPlatform,
-          user_goal: surveyData.userGoal,
-          main_job: surveyData.mainJob,
-          user_type: surveyData.userType,
-          field_of_study: surveyData.fieldOfStudy,
-          survey_completed: true,
-          updated_at: new Date(),
-        },
-      });
-
-      logger.info("User database record updated successfully:", userId);
-    } catch (dbError: any) {
-      logger.error("Failed to update user in database:", dbError);
-      // Don't fail the whole request if database update fails, as Supabase Auth update succeeded
-    }
+    logger.info("User database record updated successfully:", userId);
 
     // Get user details to send welcome email
     try {
@@ -522,86 +491,18 @@ export async function PUT_SIGNIN(req: Request, res: Response) {
 // Check email confirmation status using Supabase Admin
 export async function POST_CHECK_EMAIL(req: Request, res: Response) {
   try {
-    const { email } = req.body as { email: string };
-
-    if (!email) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Email is required" });
-    }
-
-    const adminClient = await getSupabaseAdminClient();
-    if (!adminClient) {
-      logger.error("Supabase admin client not initialized");
-      return res
-        .status(500)
-        .json({ success: false, message: "Service not configured" });
-    }
-
-    // Import Prisma to check database
+    const user = (req as any).user;
     const { prisma } = await import("../../lib/prisma");
-
-    // Try to find user in Prisma database first
-    let dbUser;
-    try {
-      dbUser = await prisma.user.findUnique({
-        where: { email },
-        select: {
-          id: true,
-          email: true,
-          survey_completed: true,
-        },
-      });
-    } catch (dbErr: any) {
-      // If not found in app DB, user doesn't exist
-      logger.warn("User not found in database for email check", {
-        email,
-        dbErr: dbErr.message,
-      });
-      return res
-        .status(200)
-        .json({ success: true, exists: false, confirmed: false });
-    }
-
-    if (!dbUser) {
-      // User not found in database
-      return res
-        .status(200)
-        .json({ success: true, exists: false, confirmed: false });
-    }
-
-    // Fetch user from Supabase Auth by id
-    const { data: adminUser, error: adminErr } =
-      await adminClient.auth.admin.getUserById(dbUser.id);
-    if (adminErr) {
-      logger.error("Failed to fetch user from Supabase Auth", {
-        email,
-        adminErr: adminErr.message,
-      });
-      return res
-        .status(500)
-        .json({ success: false, message: "Failed to fetch auth user" });
-    }
-
-    // User is fully confirmed only if:
-    // 1. Email is confirmed in Supabase Auth (email_confirmed_at exists)
-    // 2. Survey is completed in database (survey_completed is true)
-    const emailConfirmed = !!adminUser.user?.email_confirmed_at;
-    const surveyCompleted = !!dbUser.survey_completed;
-    const fullyConfirmed = emailConfirmed && surveyCompleted;
-
-    logger.info("Email check result:", {
-      email,
-      exists: true,
-      emailConfirmed,
-      surveyCompleted,
-      confirmed: fullyConfirmed,
+    const profile = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { survey_completed: true },
     });
-
-    return res.status(200).json({
+    const emailConfirmed = Boolean(user.email_confirmed_at);
+    const surveyCompleted = Boolean(profile?.survey_completed);
+    return res.json({
       success: true,
-      exists: true,
-      confirmed: fullyConfirmed, // Only true if BOTH email confirmed AND survey completed
+      exists: Boolean(profile),
+      confirmed: emailConfirmed && surveyCompleted,
       emailConfirmed,
       surveyCompleted,
     });
@@ -616,12 +517,9 @@ export async function POST_CHECK_EMAIL(req: Request, res: Response) {
 // OAuth signup completion route - registers OAuth user in database and sends OTP
 export async function POST_OAUTH_SIGNUP(req: Request, res: Response) {
   try {
-    const { id, email, fullName, provider } = req.body as {
-      id: string;
-      email: string;
-      fullName: string;
-      provider: string;
-    };
+    const { id, email, user_metadata, app_metadata } = (req as any).user;
+    const fullName = user_metadata?.full_name || user_metadata?.name;
+    const provider = app_metadata?.provider;
 
     logger.info("OAuth signup request received:", { id, email, provider });
 

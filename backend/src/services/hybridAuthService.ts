@@ -113,72 +113,14 @@ export class AuthService {
     dbUser: any;
   }> {
     try {
-      // Create user in Supabase Authentication
-      const client = await getSupabaseClient();
-      const sanitizedEmail = userData.email.trim();
+      const supabaseUser = await this.createAuthUser(userData);
 
-      const { data, error: signUpError } = await client.auth.signUp({
-        email: sanitizedEmail,
-        password: userData.password,
-        options: {
-          data: {
-            full_name: userData.fullName,
-            phone_number: userData.phoneNumber,
-            user_type: userData.userType,
-            field_of_study: userData.fieldOfStudy,
-            otp_method: userData.otpMethod || null,
-          },
-          emailRedirectTo: `${
-            (await SecretsService.getSecret("APP_URL")) ||
-            "http://localhost:3000"
-          }/auth/callback`,
-        },
-      });
-
-      if (signUpError) {
-        logger.error("Failed to create user in Supabase Auth", {
-          email: userData.email,
-          error: signUpError.message,
-        });
-        // Check if user already exists - return specific error type for proper handling
-        if (signUpError.message.includes("User already registered")) {
-          const error: any = new Error(
-            "User already registered. Please log in instead.",
-          );
-          error.code = "USER_EXISTS";
-          error.statusCode = 409;
-          throw error;
-        }
-        throw new Error(signUpError.message);
-      }
-
-      if (!data.user) {
-        logger.error(
-          "Failed to create user in Supabase Auth - no user returned",
-          {
-            email: userData.email,
-          },
-        );
-        throw new Error("Failed to create user");
-      }
-
-      // Store additional user data in database using Prisma
-      // Use upsert to handle retry scenarios where the user might already exist
       const dbUser = await prisma.user.upsert({
-        where: { email: userData.email },
-        update: {
-          // Update fields in case of retry with same email but potentially different data
-          id: data.user.id, // Ensure ID matches the Supabase Auth user
-          full_name: userData.fullName,
-          phone_number: userData.phoneNumber,
-          user_type: userData.userType,
-          field_of_study: userData.fieldOfStudy,
-          otp_method: userData.otpMethod || null,
-          updated_at: new Date().toISOString(),
-        },
+        where: { id: supabaseUser.id },
+        update: {},
         create: {
-          id: data.user.id,
-          email: userData.email,
+          id: supabaseUser.id,
+          email: supabaseUser.email || userData.email,
           full_name: userData.fullName,
           phone_number: userData.phoneNumber,
           user_type: userData.userType,
@@ -192,18 +134,80 @@ export class AuthService {
       // No error handling needed as Prisma will throw on failure
 
       logger.info("User created successfully", {
-        uid: data.user.id,
+        uid: supabaseUser.id,
         email: userData.email,
       });
 
       return {
-        supabaseUser: data.user,
+        supabaseUser,
         dbUser,
       };
     } catch (error) {
       logger.error("Failed to create user", { error });
       throw error;
     }
+  }
+
+  static async createAuthUser(userData: {
+    email: string;
+    password: string;
+    fullName?: string;
+    phoneNumber?: string;
+    userType?: string;
+    fieldOfStudy?: string;
+    otpMethod?: string;
+  }): Promise<any> {
+    const client = await getSupabaseClient();
+    const sanitizedEmail = userData.email.trim();
+    const { data, error: signUpError } = await client.auth.signUp({
+      email: sanitizedEmail,
+      password: userData.password,
+      options: {
+        data: {
+          role: "user",
+          plan: "free",
+          full_name: userData.fullName,
+          phone_number: userData.phoneNumber,
+          user_type: userData.userType,
+          field_of_study: userData.fieldOfStudy,
+          otp_method: userData.otpMethod || null,
+        },
+        emailRedirectTo: `${
+          (await SecretsService.getSecret("APP_URL")) ||
+          "http://localhost:3000"
+        }/auth/callback`,
+      },
+    });
+
+    if (signUpError) {
+      logger.error("Failed to create user in Supabase Auth", {
+        email: userData.email,
+        error: signUpError.message,
+      });
+      if (
+        ["user_already_exists", "email_exists", "over_email_send_rate_limit"].includes(signUpError.code || "") ||
+        signUpError.message.includes("User already registered")
+      ) {
+        const error: any = new Error("User already registered. Please log in instead.");
+        error.code = "USER_EXISTS";
+        error.statusCode = 409;
+        throw error;
+      }
+      throw new Error(signUpError.message);
+    }
+
+    if (!data.user) {
+      logger.error("Failed to create user in Supabase Auth - no user returned", {
+        email: userData.email,
+      });
+      throw new Error("Failed to create user");
+    }
+
+    if (data.user.identities?.length === 0) {
+      throw Object.assign(new Error("Signup already processed"), { code: "USER_EXISTS" });
+    }
+
+    return data.user;
   }
 
   /**

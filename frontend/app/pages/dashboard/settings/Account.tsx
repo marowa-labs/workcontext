@@ -729,6 +729,7 @@ const AccountSettingsPage: React.FC = () => {
                     type="text"
                     id="full_name"
                     name="full_name"
+                    maxLength={100}
                     value={profileForm.full_name}
                     onChange={handleProfileChange}
                     className="w-full pl-10 pr-3 py-2 rounded-lg bg-background text-foreground shadow-sm border border-input focus:outline-none focus:ring-2 focus:ring-primary"

@@ -6,7 +6,7 @@
 .env.backup
 frontend/.env
 backend/.env
-social-media/
+old-code/
 
 # Dependencies
 node_modules/

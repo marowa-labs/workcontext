@@ -101,9 +101,9 @@ const CallbackPage: React.FC = () => {
               return;
             } else {
               // Regular email user with session
-              console.log("Regular email user, going to dashboard");
+              // The signup page checks the signed-in user's onboarding status.
               await refreshUser();
-              router.push("/dashboard");
+              router.push("/signup");
               setLoading(false);
               return;
             }
@@ -138,6 +138,11 @@ const CallbackPage: React.FC = () => {
 
           // Check if this is a new user (has email but might need to be registered in our database)
           if (user) {
+            if (user.app_metadata?.provider === "email") {
+              router.replace("/signup");
+              return;
+            }
+
             // The user has successfully authenticated with OAuth
             // We need to check if they exist in our database and handle accordingly
             // For new OAuth users, we'll redirect to the signup page with OAuth data

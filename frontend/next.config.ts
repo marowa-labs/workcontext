@@ -19,6 +19,15 @@ const nextConfig: NextConfig = {
       exclude: ["error", "warn"],
     },
   },
+  async headers() {
+    return [{
+      source: "/:path*",
+      headers: [
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      ],
+    }];
+  },
   async rewrites() {
     return [
       // PostHog reverse proxy — routes /ingest/* through Next.js to avoid ad-blockers
@@ -65,7 +74,7 @@ export default withSentryConfig(nextConfig, {
   // For all available options, see:
   // https://www.npmjs.com/package/@sentry/webpack-plugin#options
 
-  org: "audacity-impact",
+  org: process.env.SENTRY_ORG || "marowa-labs",
 
   project: "javascript-nextjs",
 

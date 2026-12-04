@@ -24,14 +24,7 @@ import {
   signUpWithEmail as hybridSignUpWithEmail,
   signUpWithGoogle,
 } from "../../lib/utils/hybridAuth";
-import { useToast } from "../../hooks/use-toast";
 import posthog from "posthog-js";
-
-// Log the supabase object for debugging
-console.log("Supabase object in SignupPage:", {
-  supabase,
-  hasSupabase: typeof supabase !== "undefined" && supabase !== null,
-});
 
 // API base URL - using relative URLs through Next.js rewrite proxy
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
@@ -66,23 +59,6 @@ const ALLOWED_DOMAINS = [
   "edu.ca", // Canadian educational institutions
   // Add more domains as needed
 ];
-
-// Timeout wrapper for fetch requests
-const fetchWithTimeout = (
-  url: string,
-  options: RequestInit = {},
-  timeout = 15000,
-): Promise<Response> => {
-  return Promise.race([
-    fetch(url, options),
-    new Promise<Response>((_, reject) =>
-      setTimeout(
-        () => reject(new Error("Request timeout after " + timeout + "ms")),
-        timeout,
-      ),
-    ),
-  ]) as Promise<Response>;
-};
 
 // Function to validate email domain
 const isValidEmailDomain = (email: string): boolean => {
@@ -138,8 +114,8 @@ const userRoles = [
 
 const signupSchema = z
   .object({
-    fullName: z.string().min(1, "Full name is required"),
-    email: z.string().email("Please enter a valid email address"),
+    fullName: z.string().trim().min(1, "Full name is required").max(100),
+    email: z.string().trim().max(254).email("Please enter a valid email address"),
     password: z
       .string()
       .min(8, "Password must be at least 8 characters")
@@ -188,12 +164,7 @@ const signupSchema = z
 type SignupFormData = z.infer<typeof signupSchema>;
 
 const SignupPage: React.FC = () => {
-  const { toast } = useToast();
-  // Log the supabase object for debugging
-  console.log("Supabase object in SignupPage component:", {
-    supabase,
-    hasSupabase: typeof supabase !== "undefined" && supabase !== null,
-  });
+  const [signupMessage, setSignupMessage] = React.useState("");
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -203,23 +174,8 @@ const SignupPage: React.FC = () => {
 
   const [selectedPlan, setSelectedPlan] = React.useState<string | null>(null);
   const [redirectPath, setRedirectPath] = React.useState<string | null>(null);
-  const [requiresEmailVerification, setRequiresEmailVerification] =
-    React.useState(false);
-  // Add state for validation errors
-  const [validationErrors, setValidationErrors] = React.useState<{
-    fullName?: string;
-    email?: string;
-  }>({});
-  // Add state for validation loading
-  const [validating, setValidating] = React.useState<{
-    fullName?: boolean;
-    email?: boolean;
-  }>({});
-
   // Add state for social signup
   const [socialLoading, setSocialLoading] = React.useState(false);
-  // Add debounce timer ref
-  const validationTimerRef = React.useRef<NodeJS.Timeout | null>(null);
   // Turnstile token state
   const [turnstileToken, setTurnstileToken] = React.useState<string | null>(null);
 
@@ -256,11 +212,14 @@ const SignupPage: React.FC = () => {
           try {
             setIsLoading(true);
 
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) throw new Error("Please sign in to complete signup.");
             const response = await fetch(
               `${API_BASE_URL}/api/auth/hybrid/oauth-signup`,
               {
                 method: "POST",
                 headers: {
+                  Authorization: `Bearer ${session.access_token}`,
                   "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
@@ -277,7 +236,11 @@ const SignupPage: React.FC = () => {
             if (response.ok && result.success) {
               console.log("OAuth user registered successfully");
               // Set the user ID and proceed to the survey step
-              setUserId(oauthUserData.id);
+              if (result.alreadyRegistered) {
+                router.replace("/dashboard");
+                return;
+              }
+              setUserId(session.user.id);
               setSurveyStep(true);
             } else {
               throw new Error(
@@ -324,14 +287,17 @@ const SignupPage: React.FC = () => {
             `${API_BASE_URL}/api/auth/hybrid/check-email`,
             {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email: session.user.email }),
+              headers: { Authorization: `Bearer ${session.access_token}` },
             },
           );
 
           const result = await response.json();
 
-          if (result.success && result.exists && result.confirmed) {
+          if (!response.ok || !result.success) {
+            setError("root", { message: "Unable to load your signup status. Please reload to retry." });
+            return;
+          }
+          if (result.exists && result.confirmed) {
             // User exists in database and is confirmed, redirect to dashboard
             const redirectPath = searchParams.get("redirect") || "/dashboard";
             router.push(redirectPath);
@@ -391,310 +357,23 @@ const SignupPage: React.FC = () => {
 
   const watchedFields = watch();
 
-  // Custom register function that clears validation errors when field changes
-  const registerWithValidationClear = (name: any) => {
-    const fieldRegistration = register(name);
-
-    return {
-      ...fieldRegistration,
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-        // Call the original onChange if it exists
-        fieldRegistration.onChange(e);
-
-        // Clear validation errors for this field
-        clearErrors(name);
-
-        // Also trigger validation if needed
-        validateUserDetails(name, e.target.value);
-      },
-    };
-  };
-
-  // Function to validate user details in real-time
-  const validateUserDetails = React.useCallback(
-    async (field: string, value: string) => {
-      // Clear any existing timer
-      if (validationTimerRef.current) {
-        clearTimeout(validationTimerRef.current);
-      }
-
-      // Don't validate empty fields
-      if (!value) {
-        setValidationErrors((prev) => {
-          const newErrors = { ...prev };
-          delete newErrors[field as keyof typeof newErrors];
-          return newErrors;
-        });
-        return;
-      }
-
-      // Set validating state
-      setValidating((prev) => ({ ...prev, [field]: true }));
-
-      try {
-        // Prepare validation data
-        const validationData: { [key: string]: string } = {};
-        if (field === "fullName") validationData.fullName = value;
-        if (field === "email") validationData.email = value;
-
-        // Call validation API with timeout
-        const response = await fetchWithTimeout(
-          `${API_BASE_URL}/api/auth/validate`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(validationData),
-          },
-        );
-
-        const result = await response.json();
-
-        if (response.ok && result.success && result.validationResults) {
-          const { validationResults } = result;
-
-          // Update validation errors based on results
-          setValidationErrors((prev) => {
-            const newErrors = { ...prev };
-
-            if (field === "fullName" && validationResults.fullNameExists) {
-              newErrors.fullName =
-                validationResults.message || "This name is already registered";
-            } else if (
-              field === "fullName" &&
-              !validationResults.fullNameExists
-            ) {
-              delete newErrors.fullName;
-            }
-
-            if (field === "email" && validationResults.emailExists) {
-              newErrors.email =
-                validationResults.message || "This email is already registered";
-            } else if (field === "email" && !validationResults.emailExists) {
-              delete newErrors.email;
-            }
-
-            return newErrors;
-          });
-        } else if (!response.ok) {
-          // Handle HTTP errors (like 500 Internal Server Error)
-          console.error("Validation API error:", {
-            status: response.status,
-            statusText: response.statusText,
-            result,
-          });
-          // Clear validation error for this field on server error
-          setValidationErrors((prev) => {
-            const newErrors = { ...prev };
-            delete newErrors[field as keyof typeof newErrors];
-            return newErrors;
-          });
-        }
-      } catch (error: unknown) {
-        console.error("Validation error:", error);
-        // Clear validation error for this field on error
-        setValidationErrors((prev) => {
-          const newErrors = { ...prev };
-          delete newErrors[field as keyof typeof newErrors];
-          return newErrors;
-        });
-      } finally {
-        setValidating((prev) => ({ ...prev, [field]: false }));
-      }
-    },
-    [],
-  );
-
-  // Debounced validation effect
-  React.useEffect(() => {
-    // Clear any existing timer
-    if (validationTimerRef.current) {
-      clearTimeout(validationTimerRef.current);
-    }
-
-    // Set a new timer to debounce validation
-    validationTimerRef.current = setTimeout(() => {
-      // Validate fields that have values
-      if (watchedFields.fullName) {
-        validateUserDetails("fullName", watchedFields.fullName);
-      }
-
-      if (watchedFields.email) {
-        validateUserDetails("email", watchedFields.email);
-      }
-    }, 500); // 500ms debounce
-
-    // Return cleanup function
-    return () => {
-      if (validationTimerRef.current) {
-        clearTimeout(validationTimerRef.current);
-      }
-    };
-  }, [watchedFields.fullName, watchedFields.email]);
-
   const passwordValue = watch("password");
 
-  // Function to complete signup
-  const completeSignup = async (data: SignupFormData) => {
-    // Log the supabase object for debugging
-    console.log("Supabase object in completeSignup:", {
-      supabase,
-      hasSupabase: typeof supabase !== "undefined" && supabase !== null,
-    });
-    try {
-      console.log("Attempting signup with data:", {
-        email: data.email,
-        fullName: data.fullName,
-        selectedPlan: selectedPlan,
-      });
-
-      // Check if Supabase is configured and use hybrid approach
-      console.log("Supabase configuration check:", {
-        hasSupabase: typeof supabase !== "undefined" && supabase !== null,
-      });
-
-      // All users sign up for the free, open-source version
-      // No checkout flow needed
-      // For both email and phone signup, we'll use the same approach
+  const onSubmit = async (data: SignupFormData) => {
+    if (!surveyStep) {
+      setIsLoading(true);
       try {
-        // First, create user in Supabase Authentication
         const result = await hybridSignUpWithEmail(data.email, data.password, {
           full_name: data.fullName,
           selected_plan: selectedPlan || "free",
-        }, turnstileToken);
-
-        // Store the user ID for the survey step
-        const newUserId = result.user ? result.user.id : null;
-        if (newUserId) {
-          setUserId(newUserId);
-          const needsVerification = (result as any).needsVerification || false;
-
-          return {
-            success: true,
-            userId: newUserId,
-            needsVerification: needsVerification,
-          };
-        } else {
-          throw new Error("Failed to get user ID from signup result");
-        }
-      } catch (error: any) {
-        console.error("Signup failed:", error);
-        throw new Error(`Signup failed: ${error.message || "Unknown error"}`);
-      }
-    } catch (error) {
-      console.error("Failed to create account:", error);
-      throw error;
-    }
-  };
-
-  const onSubmit = async (data: SignupFormData) => {
-    console.log("onSubmit called with step:", {
-      surveyStep,
-      data,
-      userId,
-    });
-
-    // Check for validation errors before proceeding
-    if (Object.keys(validationErrors).length > 0) {
-      setError("root", {
-        message: "Please fix the highlighted errors before continuing.",
-      });
-      return;
-    }
-
-    // Handle each step separately
-    if (!surveyStep) {
-      // First step: Create user account
-      console.log("Processing signup step");
-      setIsLoading(true);
-      try {
-        // Create user account first
-        const signupResult = await completeSignup(data);
-        console.log("Signup completed:", signupResult);
-
-        // Ensure userId is set before proceeding
-        let finalUserId = (signupResult as any).userId;
-        if (!finalUserId) {
-          // If we don't have a userId but the signup was successful,
-          // check if we can get it from the data
-          let userIdFromData = null;
-
-          // Try different possible locations for userId
-          if (data && typeof data === "object") {
-            if ("id" in data) userIdFromData = data.id;
-            else if (
-              "user" in data &&
-              data.user &&
-              typeof data.user === "object" &&
-              "id" in data.user
-            ) {
-              userIdFromData = data.user.id;
-            }
-          }
-
-          if (userIdFromData) {
-            finalUserId = userIdFromData;
-            setUserId(finalUserId);
-          } else {
-            throw new Error("User ID not received from signup");
-          }
-        } else {
-          // Update userId state if it's different
-          if (finalUserId !== userId) {
-            setUserId(finalUserId);
-          }
-        }
-
-        // The backend now relies on Supabase's built-in email confirmation,
-        // so there is no custom OTP step. Go straight to the survey step.
-        const needsVerification =
-          (signupResult as any).needsVerification || false;
-        setRequiresEmailVerification(!!needsVerification);
-
-        console.log("Signup successful, moving to survey step");
-
-        // Identify the new user in PostHog (PII goes on the person, not the event)
-        posthog.identify(finalUserId, {
-          name: data.fullName,
-          selected_plan: selectedPlan || "free",
-        });
-        posthog.capture("user_signed_up", {
-          plan: selectedPlan || "free",
-        });
-
-        setSurveyStep(true);
-      } catch (error: unknown) {
-        console.error("Signup failed:", error);
-        // Check if it's the "already registered" error
-        if (
-          error instanceof Error &&
-          (error.message.includes("already registered") ||
-            error.message.includes("already exists") ||
-            error.message.includes("already signed up") ||
-            error.message.includes("already in use") ||
-            error.message.includes("A user with this"))
-        ) {
-          // This is an informational message, not an error
-          toast({
-            title: "Account Already Exists",
-            description:
-              error.message +
-              "\n\nIf you already have an account, please sign in instead.",
-          });
-          // Optionally, you could redirect to login or handle differently
-        } else {
-          setError("root", {
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to create account. Please try again or contact support if the problem persists.",
-          });
-        }
+        }, turnstileToken || undefined);
+        setSignupMessage(result.message);
+      } catch (error) {
+        setError("root", { message: error instanceof Error ? error.message : "Please try again." });
       } finally {
         setIsLoading(false);
       }
-      return; // Important: return here to prevent executing the next steps
+      return;
     }
 
     if (surveyStep) {
@@ -715,6 +394,8 @@ const SignupPage: React.FC = () => {
 
         console.log("Sending survey data to backend:", surveyData);
 
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) throw new Error("Please sign in to complete your profile.");
         // Send survey data to backend to update user profile
         const response = await fetch(
           `${API_BASE_URL}/api/auth/hybrid/complete-signup`,
@@ -722,6 +403,7 @@ const SignupPage: React.FC = () => {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              Authorization: `Bearer ${session.access_token}`,
             },
             body: JSON.stringify({
               userId: userId,
@@ -756,19 +438,7 @@ const SignupPage: React.FC = () => {
         return;
       }
 
-      // After survey completion, redirect based on verification requirement
-      if (requiresEmailVerification) {
-        let verifyUrl = `/verify-email?email=${encodeURIComponent(watchedFields.email || "")}&source=signup`;
-        // Preserve redirect parameter if it exists
-        if (redirectPath) {
-          verifyUrl += `&redirect=${encodeURIComponent(redirectPath)}`;
-        }
-        router.push(verifyUrl);
-      } else {
-        // If no verification required, redirect to the intended destination
-        const finalRedirectPath = redirectPath || "/dashboard";
-        router.push(finalRedirectPath);
-      }
+      router.push(redirectPath || "/dashboard");
       return;
     }
   };
@@ -801,6 +471,14 @@ const SignupPage: React.FC = () => {
     }
   };
 
+  if (signupMessage) {
+    return (
+      <AuthLayout title="Check your email" subtitle={signupMessage}>
+        <Link href="/login" className="text-blue-400 hover:underline">Sign in</Link>
+      </AuthLayout>
+    );
+  }
+
   return (
     <AuthLayout
       title={
@@ -815,7 +493,7 @@ const SignupPage: React.FC = () => {
       }
     >
       {/* Registration Form */}
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={surveyStep ? (event) => { event.preventDefault(); void onSubmit(watchedFields); } : handleSubmit(onSubmit)} className="space-y-4">
         {/* Error message */}
         {errors.root && (
           <div className="text-red-400 text-sm py-2">{errors.root.message}</div>
@@ -880,17 +558,15 @@ const SignupPage: React.FC = () => {
               error={
                 watchedFields.fullName !== undefined &&
                 watchedFields.fullName !== ""
-                  ? errors.fullName?.message || validationErrors.fullName
+                  ? errors.fullName?.message
                   : undefined
               }
               success={
                 !errors.fullName &&
-                !validationErrors.fullName &&
                 !!watchedFields.fullName &&
                 watchedFields.fullName.length > 0
               }
-              loading={validating.fullName}
-              {...registerWithValidationClear("fullName")}
+              {...register("fullName")}
               className="bg-white border-white text-gray-600 placeholder-gray-500"
             />
 
@@ -901,17 +577,15 @@ const SignupPage: React.FC = () => {
               leftIcon={<Mail className="h-4 w-4" />}
               error={
                 watchedFields.email !== undefined && watchedFields.email !== ""
-                  ? errors.email?.message || validationErrors.email
+                  ? errors.email?.message
                   : undefined
               }
               success={
                 !errors.email &&
-                !validationErrors.email &&
                 !!watchedFields.email &&
                 watchedFields.email.length > 0
               }
-              loading={validating.email}
-              {...registerWithValidationClear("email")}
+              {...register("email")}
               className="bg-white border-white text-gray-600 placeholder-gray-500"
             />
 
@@ -1013,8 +687,7 @@ const SignupPage: React.FC = () => {
               className="w-full h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-gray-600 font-medium rounded-xl transition-all duration-200 btn-glow"
               disabled={
                 !isValid ||
-                isLoading ||
-                Object.keys(validationErrors).length > 0
+                isLoading
               }
             >
               {isLoading ? (

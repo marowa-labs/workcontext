@@ -220,7 +220,7 @@ export async function PUT(request: Request) {
   try {
     const body = await request.json();
     const {
-      full_name,
+      full_name: rawName,
       phone_number,
       user_type,
       field_of_study,
@@ -287,6 +287,14 @@ export async function PUT(request: Request) {
     // confirmation link to the new address. The Prisma email is synced from
     // Supabase after confirmation (see GET handler). No custom OTP is used.
 
+    const full_name = typeof rawName === "string" ? rawName.trim() : rawName;
+    if (full_name !== undefined && (
+      typeof full_name !== "string" || !full_name || full_name.length > 100 ||
+      /[\u0000-\u001f\u007f-\u009f]/u.test(rawName)
+    )) {
+      return Response.json({ error: "Enter a name of 1 to 100 characters without control characters." }, { status: 400 });
+    }
+
     // Update user in database
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
@@ -315,35 +323,16 @@ export async function PUT(request: Request) {
       },
     });
 
-    // Also update user metadata in Supabase Auth
-    const client = await getSupabaseClient();
-    if (!client) {
-      console.error("Supabase client not initialized");
-      return new Response(
-        JSON.stringify({ error: "Supabase client not initialized" }),
-        {
-          status: 500,
-          headers: { "Content-Type": "application/json" },
-        },
-      );
+    const admin = await getSupabaseAdminClient();
+    if (!admin) {
+      return Response.json({ error: "Profile metadata sync unavailable" }, { status: 503 });
     }
-    // Update Supabase Auth user metadata (email changes are handled
-    // separately by the client via supabase.auth.updateUser)
-    const authUpdateData: any = {
-      data: {
-        full_name,
-        phone_number,
-        user_type,
-        field_of_study,
-      },
-    };
-    const { error: updateError } = await client.auth.updateUser(authUpdateData);
-
+    const { error: updateError } = await admin.auth.admin.updateUserById(user.id, {
+      user_metadata: { full_name, phone_number, user_type, field_of_study },
+    });
     if (updateError) {
-      console.error(
-        "Error updating user metadata in Supabase Auth:",
-        updateError,
-      );
+      logger.error("Profile metadata sync failed", { userId: user.id, code: updateError.code });
+      return Response.json({ error: "Profile metadata sync failed. Please retry." }, { status: 502 });
     }
 
     return new Response(

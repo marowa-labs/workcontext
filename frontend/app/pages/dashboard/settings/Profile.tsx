@@ -215,6 +215,7 @@ export default function Profile() {
                   type="text"
                   id="name"
                   name="name"
+                  maxLength={100}
                   value={profile.name}
                   onChange={handleInputChange}
                   className="w-full px-3 py-2 border border-input rounded-lg focus:ring-2 focus:ring-primary focus:border-primary bg-background text-foreground"
