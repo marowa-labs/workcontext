@@ -6,7 +6,7 @@
 .env.backup
 frontend/.env
 backend/.env
-old-code/
+docs/
 
 # Dependencies
 node_modules/
