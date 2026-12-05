@@ -53,11 +53,16 @@ npm install --global @marowa-labs/workcontext
 bun add --global @marowa-labs/workcontext
 ```
 
+On macOS or Linux, you can also install with the shell installer:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/marowa-labs/workcontext/main/install.sh | sh
+```
+
 The older `@marowa-labs/workcontext-cli` package remains published for users
-following earlier instructions. The Homebrew formula and PowerShell installer
-target the current package, but their files must be pushed to `main` before
-those installation commands are available. See the [CLI guide](cli/README.md)
-for prerequisites and source-checkout steps.
+following earlier instructions. The shell installer, Homebrew formula, and
+PowerShell installer target the current package. See the
+[CLI guide](cli/README.md) for prerequisites and source-checkout steps.
 
 After installing, run these commands inside a Git repository:
 

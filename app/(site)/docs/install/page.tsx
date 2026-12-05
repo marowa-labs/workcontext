@@ -62,6 +62,17 @@ export default function InstallPage() {
           caption="macOS and Linux. The formula depends on the node formula."
         />
 
+        <h2 id="shell">Shell installer</h2>
+        <p>
+          On macOS or Linux, install with the project&apos;s POSIX shell
+          installer. It checks for Node.js 20.9+ and npm before installing the
+          CLI globally.
+        </p>
+        <CodeBlock
+          label="shell"
+          code="curl -fsSL https://raw.githubusercontent.com/marowa-labs/workcontext/main/install.sh | sh"
+        />
+
         <h2 id="windows">Windows</h2>
         <p>
           Install Node.js 20.9+ and Git, then run from PowerShell. The script

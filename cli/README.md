@@ -41,7 +41,9 @@ welcome state is stored in the user's configuration directory.
 
 ## Install
 
-All install methods require Node.js 20.9 or later and Git on your `PATH`.
+All install methods require Node.js 20.9 or later. The shell and PowerShell
+installers use npm, and Git must be on your `PATH` to capture repository
+context.
 
 The current published package is `@marowa-labs/workcontext@0.1.0`. Install it
 with npm or Bun:
@@ -55,24 +57,24 @@ The earlier `@marowa-labs/workcontext-cli@0.1.0` package remains published for
 users following older instructions. npm package names cannot be renamed in
 place; the two names are separate packages.
 
-The Homebrew formula and PowerShell installer target the current package, but
-their files must be pushed to `main` before these commands are available:
+The POSIX shell installer and Homebrew formula target the current package:
 
 | Package manager | Install command |
 | --- | --- |
+| Shell installer (macOS/Linux) | <code>curl -fsSL https://raw.githubusercontent.com/marowa-labs/workcontext/main/install.sh &#124; sh</code> |
 | Homebrew (macOS/Linux) | `brew install https://raw.githubusercontent.com/marowa-labs/workcontext/main/Formula/workcontext.rb` |
 
-After the PowerShell installer is pushed to `main`, Windows users with Node.js
-20.9 or later and Git can run:
+Windows users with Node.js 20.9 or later and Git can run:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/marowa-labs/workcontext/main/install.ps1 | iex"
 ```
 
-The PowerShell installer uses npm and does not change the execution policy
-permanently. Bun installs the same Node-based CLI, so Node.js 20.9 or later is
-still required. After installing, run `workcontext capture`, `workcontext list`,
-or `workcontext resume` inside a Git repository.
+The shell and PowerShell installers use npm; the PowerShell installer does not
+change the execution policy permanently. Bun installs the same Node-based CLI,
+so Node.js 20.9 or later is still required. After installing, run
+`workcontext capture`, `workcontext list`, or `workcontext resume` inside a Git
+repository.
 
 ## Update and uninstall
 
