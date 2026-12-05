@@ -1,103 +1,61 @@
 # Security Policy
 
-## Supported Versions
+WorkContext is an early-stage project with a website and an experimental,
+local-only CLI. It is not a hosted context service. The CLI currently asks the
+developer for notes, reads Git branch and changed-path status, and writes a
+plain-text Markdown handoff.
 
-We actively maintain and provide security updates for the following versions:
+## Supported versions
 
-| Version | Supported |
-| ------- | --------- |
-| main    | ✅ Yes    |
+We accept reports about the current `main` branch and the published CLI
+packages, `@marowa-labs/workcontext@0.1.0` and the earlier
+`@marowa-labs/workcontext-cli@0.1.0`, on a best-effort basis. This project does
+not offer a production security SLA.
 
-## Reporting a Security Vulnerability
+## Reporting a vulnerability
 
-We take security vulnerabilities seriously. If you discover a security issue in this project, please report it responsibly.
+GitHub private vulnerability reporting is not currently enabled for this
+repository. Until it is available, open an issue at the
+[issue tracker](https://github.com/marowa-labs/workcontext/issues) with only a
+request for a private reporting channel. Do not include vulnerability details,
+proof of concept, affected users, or sensitive information in that issue. A
+maintainer can follow up privately.
 
-### How to Report
+Once private reporting is available, use the **Report a vulnerability** option
+on the repository's Security page instead of opening an issue with technical
+details. See GitHub's guide to
+[private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository).
 
-**Please do NOT report security vulnerabilities through public GitHub issues.**
+We will review reports as capacity allows. We cannot promise a response or fix
+timeline.
 
-Instead, please report them by:
+## Current data and security boundaries
 
-1. **Email**: Send a detailed report to **[INSERT SECURITY EMAIL]**
-2. **Subject Line**: Use `[SECURITY]` prefix in your email subject
-3. **Include**: Steps to reproduce, potential impact, and any suggested fixes
+- `workcontext capture` asks the developer to enter checkpoint notes and runs
+  Git commands to find the repository, branch, and changed paths.
+- Git may inspect working files to calculate status. The handoff includes Git
+  metadata and user-entered notes, not source-file contents.
+- Handoffs are plain Markdown saved under `.workcontext/handoffs/` or at a
+  path selected with `--output`. The CLI does not overwrite existing files.
+- The CLI does not read coding-agent conversations, call an AI service, or send
+  runtime data over the network.
+- Notes and changed paths can still reveal sensitive information. Review the
+  output before sharing or committing it, and do not enter credentials or
+  secrets.
 
-### What to Include
+These details describe the current CLI prototype, not a guarantee about future
+features.
 
-- Description of the vulnerability
-- Steps to reproduce the issue
-- Affected components or files
-- Potential impact assessment
-- Any suggested remediation (optional)
+## Secure use and contribution
 
-### Response Timeline
-
-- **Acknowledgment**: We will acknowledge receipt of your report within 48 hours
-- **Investigation**: We will investigate and provide an initial assessment within 5 business days
-- **Fix**: We will work to release a fix as soon as possible depending on severity
-- **Disclosure**: We will coordinate public disclosure with you after a fix is available
-
-## Security Best Practices
-
-### For Contributors
-
-1. **Never commit secrets** - API keys, tokens, passwords, or any sensitive credentials should never be committed to the repository
-2. **Use environment variables** - All sensitive configuration should be stored in `.env` files (which are gitignored)
-3. **Keep dependencies updated** - Regularly update dependencies to patch known vulnerabilities
-4. **Follow the principle of least privilege** - Grant minimum necessary permissions
-5. **Validate all inputs** - Sanitize and validate all user inputs on both client and server
-6. **Use parameterized queries** - Always use parameterized queries to prevent SQL injection
-
-### For Users
-
-1. **Keep your instance updated** - Always run the latest version of the software
-2. **Use strong passwords** - Use unique, strong passwords for all accounts
-3. **Enable MFA** - Enable multi-factor authentication where available
-4. **Protect your `.env` file** - Never share or expose your environment configuration files
-5. **Use HTTPS** - Always deploy with HTTPS enabled in production
-6. **Regular backups** - Maintain regular backups of your data
-
-## Security Architecture
-
-### Authentication
-
-- Supabase JWT-based authentication
-- Multi-factor authentication (Email OTP, SMS OTP, Google OAuth)
-- Session management with secure token handling
-
-### Authorization
-
-- Role-based access control (Admin, Editor, Viewer)
-- Workspace-level permission isolation
-- API endpoint authentication middleware
-
-### Data Protection
-
-- Encrypted API keys at rest (BYOK - Bring Your Own Key)
-- HTTPS/TLS for all communications
-- Database connection pooling with Prisma ORM
-- Input validation and sanitization on all API endpoints
-
-### Infrastructure
-
-- WebSocket connections authenticated via JWT tokens
-- CORS configured for allowed origins
-- Rate limiting on sensitive endpoints
-- Environment-based configuration (no hardcoded secrets)
-
-## Known Security Considerations
-
-- The notification WebSocket server runs on a separate port (8082) which must be accessible
-- BYOK encryption keys are stored encrypted in the database
-- File uploads should be scanned and validated in production deployments
-
-## Dependencies
-
-We use automated tools to monitor for vulnerable dependencies:
-
-- `npm audit` for Node.js dependencies
-- Regular dependency updates via Dependabot or similar tools
+- Never commit API keys, passwords, tokens, or other secrets.
+- Review handoff files before sharing or committing them; they are not
+  encrypted.
+- Keep dependencies current and report suspected vulnerabilities privately
+  using the process above.
+- Do not add data collection, session capture, or network transmission without
+  an explicit product decision and clear user consent.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+This project is licensed under the [MIT License](LICENSE).

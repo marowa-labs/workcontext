@@ -1,0 +1,44 @@
+{
+  "name": "@marowa-labs/workcontext",
+  "version": "0.1.0",
+  "description": "Create and resume local, human-reviewed coding task handoffs.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marowa-labs/workcontext.git",
+    "directory": "cli"
+  },
+  "homepage": "https://workcontext.me/#install",
+  "bugs": {
+    "url": "https://github.com/marowa-labs/workcontext/issues"
+  },
+  "type": "module",
+  "bin": {
+    "workcontext": "dist/index.js"
+  },
+  "files": [
+    "dist/index.js",
+    "dist/git-context.js",
+    "dist/handoff.js",
+    "dist/package-manager.js",
+    "dist/agent-detection.js",
+    "dist/welcome.js",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "test": "npm run build && node --test dist/handoff.test.js dist/package-manager.test.js dist/agent-detection.test.js dist/welcome.test.js",
+    "prepublishOnly": "npm test",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "typescript": "^5.9.3"
+  }
+}

@@ -36,9 +36,15 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at **[INSERT CONTACT EMAIL]**. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported to the maintainers. To request a private contact channel, open an
+[issue](https://github.com/marowa-labs/workcontext/issues) with only a brief
+request; do not post names, screenshots, or incident details publicly. The
+maintainers will follow up privately when possible. For security
+vulnerabilities, follow [SECURITY.md](SECURITY.md) instead.
 
-All community leaders are obligated to respect the privacy and security of the reporter of any incident.
+Maintainers will review reports fairly and respect the privacy of people
+involved.
 
 ## Enforcement Guidelines
 

@@ -1,224 +1,48 @@
-# WorkContext - Product Pivot Roadmap
+# WorkContext Roadmap
 
-## Vision
-Transform from an academic research assistant into a **context-aware productivity workspace** for teams.
+This roadmap is a set of hypotheses, not a promise of features or dates. The
+project is free and open source. An experimental local CLI prototype is
+available for testing as `@marowa-labs/workcontext@0.1.0`. The earlier
+`@marowa-labs/workcontext-cli@0.1.0` package remains available under its
+original name. The CLI is not a native agent integration.
 
-**Tagline:** *"Notion makes you organize. Asana makes you manage. WorkContext just makes you productive."*
+## 1. Validate the problem
 
----
+- Talk with developers who recently restarted or handed off an AI-assisted
+  coding task.
+- Understand their actual notes, prompts, and current workarounds.
+- Test whether a concise checkpoint saves time and is trusted enough to use.
 
-## Phase 1: Reposition & Simplify (Weeks 1-4)
+## 2. Test the local handoff prototype
 
-### Week 1: Strip Academic DNA
+- The CLI prompts for a goal, current state, decisions, attempts, validation,
+  next action, and open questions.
+- It records Git branch and changed-path metadata, then saves a Markdown
+  handoff under `.workcontext/handoffs/`.
+- A developer can print the latest handoff and pass it to another agent.
 
-#### Remove/Deprecate
-- [ ] Citation system (move to `plugins/citations/` for later extraction)
-- [ ] Research-specific terminology ("papers", "references", "academic")
-- [ ] Complex AI features (multi-step research, consensus checking)
-- [ ] CrossRef/Semantic Scholar integrations (keep backend, hide from UI)
+The prototype does not capture agent sessions or include source-file contents
+in handoffs. Git may inspect working files to calculate status; the CLI sends
+no runtime data over the network. Validate whether developers trust and reuse
+the handoff before adding automatic capture or native integrations.
 
-#### Rename Throughout App
-| Current | New |
-|---------|-----|
-| Projects | Spaces |
-| Research Assistant | Workspace AI |
-| Citations | Links |
-| References | Connections |
-| Academic Sources | Knowledge Base |
-| Paper/Document | Page |
+## 3. Test repeat use
 
-### Week 2: Core Repositioning
+- Observe real handoffs between sessions or coding agents.
+- Measure corrections, missed critical context, time to resume, and whether
+  people use the workflow again without prompting.
+- Keep or change the workflow based on observed behavior.
 
-#### Update Marketing Copy
-- [ ] Homepage hero section
-- [ ] Feature descriptions
-- [ ] Pricing page language
-- [ ] Footer links and descriptions
+## 4. Consider extensions only after evidence
 
-#### Update UI Labels
-- [ ] Navigation menu items
-- [ ] Empty state messages
-- [ ] Button labels
-- [ ] Modal/Dialog titles
-- [ ] Toast notifications
+Possible future directions include agent-specific entry points, editor
+support, optional sync, and shared team context. None is committed. Broader
+connectors, automatic capture, and team features need separate validation and
+clear privacy and permission designs.
 
-#### New Positioning Keywords
-- **Focus:** Context, relationships, speed
-- **Avoid:** Research, academic, citations, organizing
-- **Emphasize:** Understanding, connections, getting things done
+## Not planned for the first experiment
 
-### Week 3: Add Smart Layer (Simple AI Features)
-
-#### Feature 1: Smart @-Mentions
-**What:** Type `@` anywhere to reference people, tasks, docs, or files
-**Implementation:**
-- Search across: Users, Tasks, Pages, Files, Spaces
-- Fuzzy matching on title/content
-- Show preview on hover
-- Create bidirectional links automatically
-
-**Files to modify:**
-- `frontend/app/components/editor/Editor.tsx` - Add mention plugin
-- `backend/src/api/search/route.ts` - Unified search endpoint
-
-#### Feature 2: Quick Task Extraction
-**What:** Highlight text → "Create Task" → Auto-fills title, suggests assignee from mentions
-**Implementation:**
-- Context menu in editor
-- Parse assignee from @mentions in selected text
-- Parse dates ("by Friday", "next week")
-- One-click create
-
-**Files to modify:**
-- `frontend/app/components/editor/` - Add floating toolbar
-- `backend/src/api/workspaces/tasks/route.ts` - Enhance create endpoint
-
-#### Feature 3: Related Items Sidebar
-**What:** Every page/task shows "Related" panel with 3-5 most relevant items
-**Implementation:**
-- Simple content similarity (TF-IDF or vector search)
-- Show in sidebar on all pages/tasks
-- Manual "Add Connection" option
-
-**Files to modify:**
-- `frontend/app/components/sidebar/RelatedItems.tsx` - New component
-- `backend/src/services/relatedContent.ts` - Matching logic
-
-### Week 4: Polish & Launch Prep
-
-#### New Landing Page
-- [ ] Hero: "Your workspace, understood"
-- [ ] Feature blocks: Smart Mentions, Quick Tasks, Related Items
-- [ ] Comparison section: Notion (manual) vs Asana (rigid) vs WorkContext (smart)
-- [ ] Open source CTA
-
-#### Documentation
-- [ ] Quick start guide
-- [ ] Feature overview
-- [ ] Use case examples (general productivity, not academic)
-
-#### Open Source Preparation
-- [ ] CONTRIBUTING.md
-- [ ] Issue templates
-- [ ] Code of conduct
-- [ ] License review
-
----
-
-## Differentiation: "Context-Aware Workspace"
-
-### What Makes Us Different
-
-| Notion | Asana | WorkContext |
-|--------|-------|--------------|
-| Manual linking | No content relationships | Automatic relationships |
-| Static pages | Task-focused | Context-aware pages |
-| AI is bolted-on | No AI | AI understands your workspace |
-| You organize everything | You manage tasks | We connect the dots |
-
-### Core Value Props
-
-1. **Relationships, Not Folders**
-   - Everything is automatically connected
-   - No manual tagging or organizing
-   - Discovery happens naturally
-
-2. **Action from Content**
-   - Turn any text into a task
-   - AI suggests next steps
-   - No context switching
-
-3. **Workspace Memory**
-   - Ask questions across entire workspace
-   - Find things you forgot you wrote
-   - Never lose context
-
----
-
-## Technical Debt Cleanup
-
-### Before Phase 2
-- [ ] Remove dead citation code
-- [ ] Consolidate AI services
-- [ ] Document remaining features
-- [ ] Simplify database schema (remove citation tables if unused)
-
-### File Structure Changes
-```
-frontend/app/
-├── (dashboard)/
-│   ├── spaces/           # was: projects
-│   ├── tasks/
-│   ├── pages/            # was: documents
-│   └── knowledge-base/   # was: citations/references
-├── components/
-│   ├── mentions/         # NEW
-│   ├── related-items/    # NEW
-│   └── quick-actions/    # NEW
-└── lib/
-    └── ai/
-        └── context-awareness/  # NEW
-```
-
----
-
-## Post-Phase 1: Future Phases (Optional)
-
-### Phase 2: Enhanced Intelligence
-- Full knowledge graph visualization
-- Predictive task suggestions
-- Automated gap analysis
-- Smart summaries across spaces
-
-### Phase 3: Team Intelligence
-- Team patterns and insights
-- Workload balancing suggestions
-- Meeting prep from project context
-- Automated status reports
-
-### Phase 4: Platform & Ecosystem
-- Plugin system
-- API for integrations
-- Community marketplace
-- Enterprise features
-
----
-
-## Success Metrics for Phase 1
-
-- [ ] Homepage clearly communicates new positioning
-- [ ] No academic terminology in UI
-- [ ] Smart mentions working in editor
-- [ ] Quick task extraction functional
-- [ ] Related items appearing on all pages
-- [ ] Clean, simple codebase
-- [ ] Ready for open source contributors
-
----
-
-## Open Questions
-
-1. Should we keep any academic features as plugins?
-2. What's the new pricing model? (Free open source + hosted paid?)
-3. Do we need new integrations? (Slack, Linear, GitHub?)
-4. What's the target user persona now? (Startups, agencies, consultancies?)
-
----
-
-## Next Steps
-
-**Immediate:**
-1. Decide on target persona (general teams vs specific niche)
-2. Approve this roadmap
-3. Start Week 1 tasks (stripping academic features)
-
-**This Week:**
-- [ ] Rename all "Projects" to "Spaces"
-- [ ] Remove citation UI components
-- [ ] Update homepage copy
-
----
-
-*Last updated: 2026-04-26*
-*Status: Phase 1 Planning Complete*
-
+- A general-purpose company knowledge base.
+- Always-on capture of repositories, chats, or terminal activity.
+- A large integrations catalog.
+- Autonomous actions or replies in third-party tools.

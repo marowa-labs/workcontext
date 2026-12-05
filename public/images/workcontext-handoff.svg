@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-labelledby="title description">
+  <title id="title">The WorkContext local handoff workflow</title>
+  <desc id="description">Illustrative workflow diagram, not a screenshot: enter task notes, review a local Markdown handoff with Git metadata, then paste it into another coding agent. WorkContext does not capture agent sessions or send runtime data over the network.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111817"/>
+      <stop offset="1" stop-color="#090b0b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d4f34a"/>
+      <stop offset="1" stop-color="#a8d52c"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#d4f34a" stroke-opacity=".045" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#d4f34a"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="760" fill="url(#background)"/>
+  <rect width="1600" height="760" fill="url(#grid)"/>
+  <circle cx="820" cy="370" r="430" fill="#d4f34a" opacity=".035"/>
+
+  <text x="64" y="74" fill="#d4f34a" font-family="Inter, Segoe UI, sans-serif" font-size="15" font-weight="700" letter-spacing="3">WORKCONTEXT / LOCAL CLI PROTOTYPE</text>
+  <text x="64" y="126" fill="#f3f5ef" font-family="Inter, Segoe UI, sans-serif" font-size="36" font-weight="650">Carry the work. Not the re-brief.</text>
+  <text x="64" y="158" fill="#a5afaa" font-family="Inter, Segoe UI, sans-serif" font-size="17">A human-reviewed checkpoint you can inspect, edit, and reuse.</text>
+
+  <g filter="url(#shadow)">
+    <rect x="64" y="202" width="420" height="392" rx="18" fill="#121918" stroke="#35413d"/>
+    <rect x="64" y="202" width="420" height="4" rx="2" fill="url(#accent)"/>
+    <text x="94" y="246" fill="#d4f34a" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="2">01 / CAPTURE</text>
+    <text x="94" y="278" fill="#f1f3ed" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="600">Write down what matters</text>
+    <text x="94" y="310" fill="#9da8a2" font-family="Inter, Segoe UI, sans-serif" font-size="15">Your answers drive the checkpoint.</text>
+    <rect x="94" y="337" width="360" height="218" rx="10" fill="#0b0f0e" stroke="#28322f"/>
+    <circle cx="113" cy="359" r="4" fill="#e47777"/>
+    <circle cx="128" cy="359" r="4" fill="#d4f34a"/>
+    <circle cx="143" cy="359" r="4" fill="#78b8a2"/>
+    <text x="111" y="393" fill="#d4f34a" font-family="Consolas, Menlo, monospace" font-size="15">workcontext capture</text>
+    <text x="111" y="427" fill="#aeb8b3" font-family="Consolas, Menlo, monospace" font-size="14">What are you trying to accomplish?</text>
+    <text x="111" y="456" fill="#aeb8b3" font-family="Consolas, Menlo, monospace" font-size="14">What decisions should carry forward?</text>
+    <text x="111" y="485" fill="#aeb8b3" font-family="Consolas, Menlo, monospace" font-size="14">What did you validate?</text>
+    <text x="111" y="514" fill="#aeb8b3" font-family="Consolas, Menlo, monospace" font-size="14">What is the next concrete action?</text>
+    <text x="94" y="576" fill="#78847e" font-family="Inter, Segoe UI, sans-serif" font-size="13">Entered by you; no session transcript is read.</text>
+  </g>
+
+  <path d="M500 399C535 399 545 399 575 399" fill="none" stroke="#d4f34a" stroke-opacity=".8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="590" y="184" width="420" height="428" rx="18" fill="#141b19" stroke="#536047"/>
+    <rect x="590" y="184" width="420" height="4" rx="2" fill="url(#accent)"/>
+    <text x="620" y="228" fill="#d4f34a" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="2">02 / REVIEW</text>
+    <text x="620" y="260" fill="#f1f3ed" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="600">Example Markdown handoff</text>
+    <rect x="620" y="283" width="360" height="278" rx="10" fill="#0b0f0e" stroke="#303b36"/>
+    <text x="644" y="320" fill="#d4f34a" font-family="Consolas, Menlo, monospace" font-size="16"># WorkContext handoff</text>
+    <text x="644" y="356" fill="#8fa099" font-family="Consolas, Menlo, monospace" font-size="13">## Objective</text>
+    <text x="644" y="379" fill="#dce2dc" font-family="Consolas, Menlo, monospace" font-size="13">Ship the settings update</text>
+    <text x="644" y="415" fill="#8fa099" font-family="Consolas, Menlo, monospace" font-size="13">## Decisions and constraints</text>
+    <text x="644" y="438" fill="#dce2dc" font-family="Consolas, Menlo, monospace" font-size="13">Keep the existing API shape</text>
+    <text x="644" y="474" fill="#8fa099" font-family="Consolas, Menlo, monospace" font-size="13">## Next action</text>
+    <text x="644" y="497" fill="#dce2dc" font-family="Consolas, Menlo, monospace" font-size="13">Add a focused regression test</text>
+    <text x="644" y="533" fill="#8fa099" font-family="Consolas, Menlo, monospace" font-size="13">## Repository snapshot</text>
+    <text x="644" y="553" fill="#dce2dc" font-family="Consolas, Menlo, monospace" font-size="12">branch + changed paths</text>
+    <text x="620" y="590" fill="#aab5ae" font-family="Inter, Segoe UI, sans-serif" font-size="13">Saved locally; existing files are never overwritten.</text>
+  </g>
+
+  <path d="M1026 399C1060 399 1073 399 1103 399" fill="none" stroke="#d4f34a" stroke-opacity=".8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="1118" y="202" width="418" height="392" rx="18" fill="#121918" stroke="#35413d"/>
+    <rect x="1118" y="202" width="418" height="4" rx="2" fill="url(#accent)"/>
+    <text x="1148" y="246" fill="#d4f34a" font-family="Inter, Segoe UI, sans-serif" font-size="13" font-weight="700" letter-spacing="2">03 / RESUME</text>
+    <text x="1148" y="278" fill="#f1f3ed" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="600">Continue with your tool</text>
+    <text x="1148" y="310" fill="#9da8a2" font-family="Inter, Segoe UI, sans-serif" font-size="15">Review, then paste the handoff yourself.</text>
+    <rect x="1148" y="342" width="170" height="58" rx="9" fill="#1a2220" stroke="#34413b"/>
+    <text x="1170" y="378" fill="#e2e8e2" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="600">Claude Code</text>
+    <rect x="1332" y="342" width="174" height="58" rx="9" fill="#1a2220" stroke="#34413b"/>
+    <text x="1391" y="378" fill="#e2e8e2" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="600">Codex</text>
+    <rect x="1148" y="416" width="170" height="58" rx="9" fill="#1a2220" stroke="#34413b"/>
+    <text x="1187" y="452" fill="#e2e8e2" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="600">OpenCode</text>
+    <rect x="1332" y="416" width="174" height="58" rx="9" fill="#1a2220" stroke="#34413b"/>
+    <text x="1362" y="452" fill="#e2e8e2" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="600">Any coding agent</text>
+    <rect x="1148" y="500" width="358" height="54" rx="9" fill="#d4f34a" fill-opacity=".08" stroke="#d4f34a" stroke-opacity=".35"/>
+    <text x="1170" y="533" fill="#d4f34a" font-family="Inter, Segoe UI, sans-serif" font-size="14" font-weight="600">No native agent integration yet</text>
+    <text x="1148" y="578" fill="#78847e" font-family="Inter, Segoe UI, sans-serif" font-size="13">You stay in control of what gets shared.</text>
+  </g>
+
+  <rect x="64" y="646" width="1472" height="60" rx="12" fill="#101513" stroke="#29332f"/>
+  <circle cx="94" cy="676" r="5" fill="#d4f34a"/>
+  <text x="114" y="682" fill="#c6cec8" font-family="Inter, Segoe UI, sans-serif" font-size="14" font-weight="600">LOCAL MARKDOWN</text>
+  <text x="310" y="682" fill="#58645e" font-family="Inter, Segoe UI, sans-serif" font-size="16">/</text>
+  <text x="334" y="682" fill="#c6cec8" font-family="Inter, Segoe UI, sans-serif" font-size="14" font-weight="600">NO SESSION CAPTURE</text>
+  <text x="558" y="682" fill="#58645e" font-family="Inter, Segoe UI, sans-serif" font-size="16">/</text>
+  <text x="582" y="682" fill="#c6cec8" font-family="Inter, Segoe UI, sans-serif" font-size="14" font-weight="600">NO AI CALLS</text>
+  <text x="728" y="682" fill="#58645e" font-family="Inter, Segoe UI, sans-serif" font-size="16">/</text>
+  <text x="752" y="682" fill="#c6cec8" font-family="Inter, Segoe UI, sans-serif" font-size="14" font-weight="600">NO NETWORK TRANSMISSION AT RUNTIME</text>
+  <text x="1248" y="682" fill="#78847e" font-family="Inter, Segoe UI, sans-serif" font-size="12">Git may inspect files for status.</text>
+</svg>
