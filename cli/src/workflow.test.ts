@@ -8,6 +8,7 @@ import {
   readdir,
   rename,
   rm,
+  symlink,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -81,6 +82,17 @@ test("native Claude selection only accepts a transcript for the selected project
   const wrongProvider = f.run(["send", "--agent", "claude", "--session", path, "--yes"]);
   assert.equal(wrongProvider.status, 1);
   assert.match(wrongProvider.stderr, /Claude session ID/);
+});
+
+test("project paths resolve consistently through directory symlinks", async (t) => {
+  const f = await fixture(t);
+  const alias = join(f.dir, "project-alias");
+  await symlink(f.root, alias, process.platform === "win32" ? "junction" : "dir");
+  const path = join(f.dir, "aliased-session.jsonl");
+  await writeFile(path, JSON.stringify({ cwd: alias }) + "\n");
+
+  assert.equal(await sessionBelongsToProject(path, f.root), true);
+  assert.equal(projectKey(alias), projectKey(f.root));
 });
 
 test("capture warns about probable secrets without printing their values in the warning", async (t) => {

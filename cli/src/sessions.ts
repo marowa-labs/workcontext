@@ -1,4 +1,4 @@
-import { open, readdir } from "node:fs/promises";
+import { open, readdir, realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, join, relative, isAbsolute } from "node:path";
 import { sessionEvents } from "./observation.js";
@@ -91,8 +91,20 @@ async function sameProject(path: string, root: string) {
     const match = /"cwd"\s*:\s*("(?:[^"\\]|\\.)*")/.exec(header);
     if (!match?.[1]) return false;
     const cwd = JSON.parse(match[1]);
-    if (!isAbsolute(cwd)) return false;
-    const subpath = relative(root, cwd);
+    if (typeof cwd !== "string" || !isAbsolute(cwd)) return false;
+    let canonicalRoot: string;
+    let canonicalCwd: string;
+    try {
+      [canonicalRoot, canonicalCwd] = await Promise.all([
+        realpath(root),
+        realpath(cwd),
+      ]);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code === "ENOENT" || code === "ENOTDIR") return false;
+      throw error;
+    }
+    const subpath = relative(canonicalRoot, canonicalCwd);
     return (
       !isAbsolute(subpath) &&
       subpath !== ".." &&

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 
@@ -23,7 +24,15 @@ export function dataDirectory(
 }
 
 export function projectKey(root: string): string {
-  const canonical = resolve(root);
+  const resolved = resolve(root);
+  let canonical: string;
+  try {
+    canonical = realpathSync(resolved);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
+    canonical = resolved;
+  }
   const identity =
     process.platform === "win32" ? canonical.toLowerCase() : canonical;
   const hash = createHash("sha256").update(identity).digest("hex").slice(0, 16);
