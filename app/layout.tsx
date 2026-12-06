@@ -17,12 +17,21 @@ export const metadata: Metadata = {
     url: "https://www.workcontext.me/",
     siteName: "WorkContext",
     type: "website",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "WorkContext — carry the work between coding sessions.",
+      },
+    ],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "WorkContext — carry the work between sessions",
     description:
       "Portable, human-reviewed context handoffs for AI-assisted coding work.",
+    images: ["/opengraph-image"],
   },
 };
 

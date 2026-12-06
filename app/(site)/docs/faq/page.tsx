@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "FAQ and known limits",
   description:
-    "Honest answers about agent detection, automatic capture, teams, portability, and the known gaps in the WorkContext prototype.",
+    "Honest answers about agent detection, automatic capture, teams, portability, and the current limits of WorkContext.",
   alternates: {
     canonical: "https://www.workcontext.me/docs/faq",
   },
@@ -16,8 +16,8 @@ const questions = [
     question: "Does WorkContext watch every agent automatically?",
     answer: (
       <>
-        No. You explicitly select a Claude Code or Codex
-        session and start <code>watch</code> or <code>capture --session</code>.
+        No. You explicitly select a Claude Code or Codex session and start{" "}
+        <code>watch</code> or <code>capture --session</code>.
         WorkContext keeps bounded excerpts in memory until you save, clear, or
         exit. It does not monitor every agent, terminal, or repository in the
         background.
@@ -32,11 +32,11 @@ const questions = [
         The first-run welcome checks command availability on <code>PATH</code>
         and lists what it finds, clearly marked as not connected. Run{" "}
         <code>workcontext welcome</code> to show it again, or add{" "}
-        <code>--plain</code> for a version without the logo.
-        Separately, WorkContext can discover or read selected Claude
-        Code and Codex session logs. It does not inspect agent accounts or
-        settings, launch agents, or support every transcript format. The
-        Session reading is available in the published CLI.
+        <code>--plain</code> for a version without the logo. Separately,
+        WorkContext can discover or read selected Claude Code and Codex session
+        logs. It does not inspect agent accounts or settings, launch agents, or
+        support every transcript format. Session reading is included in the
+        published CLI.
       </>
     ),
   },
@@ -63,8 +63,8 @@ const questions = [
         <code>send --agent codex</code>. This is not attachment to an arbitrary
         active terminal or foreground process. The checkpoint is reviewed
         before sending, and the resumed agent acts under its normal
-        configuration. A Windows Codex live-thread check and a Claude
-        client/local-test-provider check were performed; hosted Claude, macOS,
+        configuration. A Windows live Codex thread check and a Claude client
+        check with a local test provider were performed; hosted Claude, macOS,
         and repeat-use value remain unverified.
       </>
     ),
@@ -114,9 +114,9 @@ const questions = [
     question: "Can my team share handoffs?",
     answer: (
       <>
-        There is no sync or team service. The source build can send a reviewed
-        checkpoint to a receiver waiting in the same project and local OS-user
-        environment. Otherwise, export or paste the Markdown yourself.
+        There is no sync or team service. The CLI can send a reviewed checkpoint
+        to a receiver waiting in the same project and local OS-user environment.
+        Otherwise, export or paste the Markdown yourself.
       </>
     ),
   },
@@ -136,8 +136,8 @@ const questions = [
     question: "Will an agent pick this up automatically?",
     answer: (
       <>
-        Not automatically. For direct local delivery, the target agent must run
-        <code>workcontext receive</code> and wait for the sender. Otherwise,
+        Not automatically. For direct local delivery, the target agent must
+        run <code>workcontext receive</code> and wait for the sender. Otherwise,
         paste the result of <code>workcontext resume</code> or give the agent
         access to the exported Markdown file. See{" "}
         <Link href="/docs/delivery">agent delivery</Link>.
@@ -164,8 +164,9 @@ const questions = [
         <li>
           Local receiver delivery does not transfer code or itself resume an
           agent; the receiver must be waiting locally. Native resume starts a
-          new turn in a selected Claude Code or Codex session, but live
-          continuation has not been validated.
+          new turn in a selected Claude Code or Codex session. See the{" "}
+          <Link href="/docs/delivery">delivery limits</Link> for validation
+          status.
         </li>
         <li>
           A warning-only pattern scan catches some common secret formats; it is
@@ -192,7 +193,9 @@ export default function FaqPage() {
         {questions.map((item, index) => (
           <section className="faq-item" key={item.id} id={item.id}>
             <h2>
-              <span className="faq-index">0{index + 1}</span>
+              <span className="faq-index">
+                {String(index + 1).padStart(2, "0")}
+              </span>
               {item.question}
             </h2>
             <div className="faq-answer">{item.answer}</div>

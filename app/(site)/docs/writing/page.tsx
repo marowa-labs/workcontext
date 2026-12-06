@@ -149,6 +149,7 @@ Manual: replayed a failed delivery, saw 3 retries, then success.`}
         <h2 id="uncertainty">Open questions: say what you do not know</h2>
         <p>
           Real uncertainty is information. Write it as a question, not a
+          vague disclaimer or an untested assumption.
         </p>
         <CodeBlock
           label="open questions"
