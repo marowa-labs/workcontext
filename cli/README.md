@@ -1,6 +1,6 @@
 # WorkContext CLI
 
-Use a reviewed checkpoint to continue a coding task in another agent. These commands describe the published CLI version `0.2.0`. Use `workcontext --version` to check which CLI you are running.
+Use a reviewed checkpoint to continue a coding task in another agent. These commands describe the published CLI version `0.2.1`. Use `workcontext --version` to check which CLI you are running.
 
 ## Ask your coding agent
 
@@ -104,7 +104,7 @@ All install methods require Node.js 20.9 or later. The shell and PowerShell
 installers use npm. Git is optional; projects without a Git repository are
 supported.
 
-The current published package is `@marowa-labs/workcontext@0.2.0`. Install it
+The current published package is `@marowa-labs/workcontext@0.2.1`. Install it
 with npm or Bun:
 
 ```bash
@@ -151,7 +151,7 @@ confirmation. Use `workcontext uninstall --yes` (or `-y`) only when you want
 to confirm non-interactively. Source checkouts, linked installs, and custom
 package manager locations must be managed directly with that package manager.
 
-These commands and the first-run welcome are included in version `0.2.0`.
+These commands and the first-run welcome are included in version `0.2.1`.
 
 On the first no-argument launch, WorkContext shows a short welcome with the
 installed version and the coding-agent command names it found on `PATH`. It

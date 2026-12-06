@@ -1,16 +1,17 @@
 # Security Policy
 
 WorkContext is an early-stage project with a website and an experimental,
-local CLI. It is not a hosted context service. The published CLI is
-`0.2.0`, with optional session observation, reviewed delivery, and native
-resume for selected persistent sessions.
+local CLI. It is not a hosted context service. The published CLI is `0.2.1`,
+with optional session observation, reviewed delivery, and native resume for
+selected persistent sessions.
 
 ## Supported versions
 
 We accept reports about the current `main` branch and the published CLI
-packages, `@marowa-labs/workcontext@0.1.0` and the earlier
+packages, `@marowa-labs/workcontext@0.2.1`, `@marowa-labs/workcontext@0.2.0`,
+`@marowa-labs/workcontext@0.1.0`, and the earlier
 `@marowa-labs/workcontext-cli@0.1.0`, on a best-effort basis. The current
-`0.2.0` release is covered on a best-effort basis; we cannot promise a response
+`0.2.1` release is covered on a best-effort basis; we cannot promise a response
 or fix timeline.
 
 ## Reporting a vulnerability

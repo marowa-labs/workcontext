@@ -8,7 +8,7 @@ WorkContext is a free, open-source project exploring a focused problem: carrying
 the important state of an AI-assisted coding task between sessions and coding
 agents.
 
-The CLI release (`0.2.0`) can draft a Markdown checkpoint from a
+The CLI release (`0.2.1`) can draft a Markdown checkpoint from a
 selected Claude Code or Codex session, notes, and optional Git evidence. Review
 it, save it outside the worktree, then resume manually or deliver it to a local
 waiting receiver, or start a new turn in a selected Claude Code or Codex
@@ -43,7 +43,7 @@ Install the published CLI with npm or Bun, or build it from `cli/` with
 
 - **Stage:** early testing; the CLI is an experimental prototype.
 - **License:** MIT.
-- **Current published package:** `@marowa-labs/workcontext@0.2.0`.
+- **Current published package:** `@marowa-labs/workcontext@0.2.1`.
 - **Previous published release:** `@marowa-labs/workcontext@0.1.0`.
 - **Previous package name:** `@marowa-labs/workcontext-cli@0.1.0` remains available.
 - **Source adapters:** selected Claude Code and Codex JSONL logs, local delivery to a waiting agent, and native resume of selected persistent sessions.
@@ -68,7 +68,7 @@ following earlier instructions. The shell installer, Homebrew formula, and
 PowerShell installer target the current package. See the
 [CLI guide](cli/README.md) for prerequisites and source-checkout steps.
 
-The installed public package is version `0.2.0`; Git is optional and new
+The installed public package is version `0.2.1`; Git is optional and new
 project folders are supported.
 
 After installing the published package, run:

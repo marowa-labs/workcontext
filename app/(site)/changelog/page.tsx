@@ -14,6 +14,22 @@ export const metadata: Metadata = {
 
 const releases = [
   {
+    version: "0.2.1",
+    date: "December 2026",
+    name: "Fix project identity across symlinks",
+    summary:
+      "A cross-platform patch release that recognizes symlink and real paths as the same project.",
+    changes: [
+      {
+        kind: "Fixed",
+        items: [
+          "Claude and Codex session matching now handles projects opened through symlinked paths",
+          "Project checkpoint storage keys now resolve symlinks consistently across macOS, Linux, and Windows",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.0",
     date: "December 2026",
     name: "Resume interrupted work",

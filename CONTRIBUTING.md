@@ -1,9 +1,9 @@
 # Contributing to WorkContext
 
-Thanks for considering a contribution. WorkContext is an early open-source project. The current goal is to validate
-whether a useful, trustworthy coding-task handoff saves time in real work.
-The published CLI is `0.2.0`. The `0.1.0` package remains an earlier manual
-prototype.
+Thanks for considering a contribution. WorkContext is an early open-source
+project. The current goal is to validate whether a useful, trustworthy
+coding-task handoff saves time in real work. The published CLI is `0.2.1`;
+`0.1.0` remains an earlier manual prototype.
 
 ## Ways to help
 

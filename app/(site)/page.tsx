@@ -264,7 +264,7 @@ export default function HomePage() {
                 &gt;_
               </span>
               <span>INSTALL THE CLI</span>
-              <span className="install-release-badge">v0.2.0</span>
+              <span className="install-release-badge">v0.2.1</span>
             </div>
             <div className="install-method-list">
               {installOptions.map((option) => (
