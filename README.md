@@ -34,8 +34,9 @@ Install the published CLI with npm or Bun, or build it from `cli/` with
   session after review. It does not attach to an arbitrary active terminal.
 - Observation is opt-in and keeps up to 40 recent excerpts in memory. The raw
   transcript is not copied, but selected excerpts can appear in the saved
-  checkpoint. A heuristic warning flags some common secret patterns but does
-  not redact them. Review or redact sensitive content before saving or sending.
+  checkpoint. A heuristic warning flags some common secret patterns. It never
+  redacts on its own; choose `redact` at the review prompt to mask matches in
+  every section. Review sensitive content before saving or sending.
 - See the [CLI guide](cli/README.md) for review controls, storage locations,
   installation, and release differences.
 

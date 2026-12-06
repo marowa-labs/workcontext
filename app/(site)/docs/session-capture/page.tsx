@@ -79,7 +79,9 @@ workcontext capture --dir "/path/to/project" --session "/path/to/session.jsonl"`
           </li>
           <li>
             Choose <code>redact</code> to remove paths, selected diffs, or
-            evidence lines before saving.
+            evidence lines, or to mask values that match the secret patterns
+            in every section (<code>secrets</code>, also applied by{" "}
+            <code>all evidence</code>) before saving.
           </li>
           <li>
             Choose <code>cancel</code> to discard this save attempt while
@@ -90,8 +92,9 @@ workcontext capture --dir "/path/to/project" --session "/path/to/session.jsonl"`
         <p>
           When you explicitly save, the Markdown includes selected excerpts and
           any requested diff. A pattern scan warns about some common secret
-          formats before saving or sending; it is incomplete and does not
-          redact values. Review for secrets and private information yourself.
+          formats before saving or sending. It never redacts on its own, and
+          the optional masking only covers those patterns. Review for secrets
+          and private information yourself.
           See{" "}
           <Link href="/docs/privacy">Privacy and data</Link> for exactly what
           gets stored.

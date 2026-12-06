@@ -52,10 +52,10 @@ timeline.
   Install and package-update commands use their package manager and may access
   its configured registries.
 - Transcripts, diffs, notes, and paths may contain sensitive information.
-  The source CLI has a warning-only heuristic scan for some common secret
-  patterns. It is incomplete and does not redact values. Review and redact
-  content before saving, sending, or sharing it; checkpoint files are not
-  encrypted.
+  The source CLI has a heuristic scan that warns about some common secret
+  patterns. It never redacts on its own; choosing `redact` at review masks
+  matches in every section, but the patterns are incomplete. Review content
+  before saving, sending, or sharing it; checkpoint files are not encrypted.
 
 These details describe the current implementation, not a guarantee about
 future versions.

@@ -72,8 +72,9 @@ export default function PrivacyPage() {
           selected diff if requested. Draft JSON is written only if you
           explicitly choose <code>save draft</code>. A small pattern scan warns
           about some common credential formats before saving or sending. It
-          reports only the match type and line number, is incomplete, and does
-          not redact anything. Review and redact sensitive content yourself.
+          reports only the match type and line number and is incomplete. It
+          never redacts on its own; choosing <code>redact</code> at review masks
+          matches in every section. Review sensitive content yourself.
         </p>
 
         <h2 id="where-data-is-stored">Where data is stored</h2>

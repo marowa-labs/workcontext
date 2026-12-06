@@ -6,6 +6,7 @@ import {
   mkdir,
   mkdtemp,
   readdir,
+  readFile,
   rename,
   rm,
   symlink,
@@ -416,6 +417,71 @@ test("watch preview can redact, cancel, or clear without writing", async (t) => 
   const saved = f.ok(["resume"]);
   assert.doesNotMatch(saved, /Selected private diagnostic/);
   assert.match(saved, /inspect verifyToken/);
+});
+
+test("redact all evidence masks secrets in every section, not only the evidence", async (t) => {
+  const f = await fixture(t);
+  const transcript = join(f.dir, "secrets.jsonl");
+  const stripe = ["sk", "live", "FAKEFAKEFAKEFAKEFAKE1234"].join("_");
+  const jwt = [
+    "eyJhbGciOiJub25lIiwidHlwIjoiRkFLRSJ9",
+    "eyJzdWIiOiJkZW1vLXVzZXIiLCJmYWtlIjp0cnVlfQ",
+    "FAKESIGNATUREFAKESIGNATURE",
+  ].join(".");
+  const dbUrl = "postgres://demo:notarealpw@localhost:5432/app";
+  await writeFile(
+    transcript,
+    claude("user", `Deploy the API. Stripe key is ${stripe}`) +
+      JSON.stringify({
+        type: "user",
+        message: {
+          role: "user",
+          content: [
+            {
+              type: "tool_result",
+              content: `DATABASE_URL=${dbUrl}\nAuthorization: Bearer ${jwt}`,
+            },
+          ],
+        },
+      }) +
+      "\n" +
+      claude("assistant", "Next: inspect verifyToken in auth.ts."),
+  );
+  const args = ["watch", "--session", transcript];
+  const leaked = ["notarealpw", "FAKESIGNATURE", stripe];
+
+  const before = f.run(args, "save\ncancel\nstop\n");
+  assert.match(before.stdout, /notarealpw/);
+
+  f.ok(args, "save\nredact\nall evidence\nsave\nstop\n");
+  const saved = f.ok(["resume"]);
+  for (const value of leaked) assert.ok(!saved.includes(value), value);
+  assert.match(saved, /No session evidence selected/);
+  assert.match(saved, /inspect verifyToken/);
+  assert.match(saved, /postgres:\/\/demo:\[redacted connection URL password\]@localhost:5432\/app/);
+  assert.match(saved, /\[redacted /);
+});
+
+test("redact secrets keeps evidence but masks matches everywhere, including drafts", async (t) => {
+  const f = await fixture(t);
+  const transcript = join(f.dir, "secrets.jsonl");
+  const stripe = ["sk", "live", "FAKEFAKEFAKEFAKEFAKE1234"].join("_");
+  await writeFile(
+    transcript,
+    claude("user", `Rotate ${stripe} in the deploy script`) +
+      claude("assistant", "Next: update deploy.sh and run npm test."),
+  );
+  const args = ["watch", "--session", transcript];
+
+  f.ok(args, "save\nredact\nsecrets\nsave\nstop\n");
+  const saved = f.ok(["resume"]);
+  assert.ok(!saved.includes(stripe));
+  assert.match(saved, /User: Rotate \[redacted Stripe-style key\] in the deploy script/);
+
+  const output = f.ok(args, "save\nredact\nsecrets\ndraft\nsave draft\nstop\n");
+  const draft = /capture --json "([^"]+)"/.exec(output)?.[1];
+  assert.ok(draft);
+  assert.ok(!(await readFile(draft, "utf8")).includes(stripe));
 });
 
 test("explicit draft recovery preserves multiline fields without saving a handoff", async (t) => {

@@ -114,8 +114,8 @@ Treat "Open questions" as unresolved.
           </li>
           <li>
             Never include secrets or private session excerpts you do not want
-            persisted. WorkContext has a warning-only heuristic scan, not
-            automatic redaction. See{" "}
+            persisted. WorkContext has a heuristic secret scan that warns, and
+            masks matches only when you choose <code>redact</code>. See{" "}
             <Link href="/docs/privacy">privacy and data</Link>.
           </li>
         </ul>
