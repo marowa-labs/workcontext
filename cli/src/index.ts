@@ -3,82 +3,20 @@
 import { createRequire } from "node:module";
 import { createInterface } from "node:readline";
 import { stdin, stdout } from "node:process";
-import { extname } from "node:path";
-import { readGitContext } from "./git-context.js";
+import { runWorkflow, workflowHelp } from "./workflow.js";
 import {
   detectPackageManager,
   getCurrentPackageRoot,
   runPackageManager,
   type PackageManagerAction,
 } from "./package-manager.js";
-import {
-  formatHandoff,
-  listHandoffs,
-  readHandoffPath,
-  readLatestHandoff,
-  saveHandoff,
-  type HandoffNotes,
-} from "./handoff.js";
-import { showFirstRunWelcome } from "./welcome.js";
+import { showFirstRunWelcome, showWelcome } from "./welcome.js";
 
 const require = createRequire(import.meta.url);
 
-const help = `WorkContext — portable coding-task handoffs
-
-Usage:
-  workcontext
-  workcontext capture [--output <path.md>]
-  workcontext list
-  workcontext resume [path.md]
-  workcontext update
-  workcontext upgrade
-  workcontext uninstall [--yes|-y]
-  workcontext help
-  workcontext --help
-  workcontext -h
-  workcontext --version
-  workcontext -v
-
-Commands:
-  (no command) Show the one-time welcome on first launch, then show this help.
-  capture   Create a human-reviewed Markdown handoff in the current Git repo.
-  list      List handoffs saved in the current Git repo.
-  resume    Print the latest handoff, or a handoff at the given path.
-  update    Update WorkContext with the package manager used to install it.
-  upgrade   Alias for update.
-  uninstall Remove WorkContext after interactive confirmation.
-
-Capture records Git branch and changed-path status. Git may inspect working
-files to compute status; WorkContext does not include their contents in a
-handoff. It does not capture agent conversations or send data anywhere. Resume
-prints Markdown to stdout so you can review it or paste it into another agent.
-Use --yes (or -y) with uninstall to skip confirmation in scripts.
-`;
-
-function parseOutputPath(args: string[]): string | undefined {
-  let outputPath: string | undefined;
-
-  for (let index = 0; index < args.length; index += 1) {
-    const argument = args[index];
-    if (argument !== "--output") {
-      throw new Error(`Unknown capture option: ${argument}`);
-    }
-    if (outputPath) {
-      throw new Error("Use --output only once.");
-    }
-    const value = args[index + 1];
-    if (!value || value.startsWith("--")) {
-      throw new Error("--output requires a Markdown file path.");
-    }
-    if (extname(value).toLowerCase() !== ".md") {
-      throw new Error("Handoff output must use the .md extension.");
-    }
-    outputPath = value;
-    index += 1;
-  }
-
-  return outputPath;
-}
+const help =
+  workflowHelp +
+  "\nOther commands: welcome [--plain], update, upgrade, uninstall [--yes|-y], --version, --help\n";
 
 function getPackageVersion(): string {
   const packageMetadata: unknown = require("../package.json");
@@ -91,136 +29,6 @@ function getPackageVersion(): string {
     throw new Error("The WorkContext version is missing from package.json.");
   }
   return packageMetadata.version;
-}
-
-interface PromptReader {
-  ask(label: string, required?: boolean): Promise<string>;
-  close(): void;
-}
-
-function createPromptReader(): PromptReader {
-  const prompt = createInterface({ input: stdin, output: stdout, crlfDelay: Infinity });
-  const bufferedLines: string[] = [];
-  const waitingReaders: Array<{
-    resolve: (line: string) => void;
-    reject: (error: Error) => void;
-  }> = [];
-  let isClosed = false;
-
-  prompt.on("line", (line) => {
-    const waitingReader = waitingReaders.shift();
-    if (waitingReader) {
-      waitingReader.resolve(line);
-    } else {
-      bufferedLines.push(line);
-    }
-  });
-  prompt.on("close", () => {
-    isClosed = true;
-    for (const waitingReader of waitingReaders.splice(0)) {
-      waitingReader.reject(
-        new Error("Input closed before the handoff questions were complete."),
-      );
-    }
-  });
-
-  return {
-    async ask(label, required = false) {
-      for (;;) {
-        stdout.write(`${label}${required ? " (required)" : " (optional)"}\n> `);
-        const answer = await new Promise<string>((resolve, reject) => {
-          const bufferedLine = bufferedLines.shift();
-          if (bufferedLine !== undefined) {
-            resolve(bufferedLine);
-          } else if (isClosed) {
-            reject(
-              new Error("Input closed before the handoff questions were complete."),
-            );
-          } else {
-            waitingReaders.push({ resolve, reject });
-          }
-        });
-        const trimmedAnswer = answer.trim();
-        if (trimmedAnswer || !required) {
-          return trimmedAnswer;
-        }
-        console.error("Please provide a short answer, or press Ctrl+C to cancel.");
-      }
-    },
-    close() {
-      prompt.close();
-    },
-  };
-}
-
-async function capture(args: string[]): Promise<void> {
-  const outputPath = parseOutputPath(args);
-  const git = readGitContext(process.cwd());
-  const prompt = createPromptReader();
-  let notes: HandoffNotes;
-
-  try {
-    console.log(`\nProject: ${git.projectName} · Branch: ${git.branch}`);
-    console.log("Enter a concise checkpoint. Optional answers can be left blank.\n");
-    notes = {
-      objective: await prompt.ask("What are you trying to accomplish?", true),
-      currentState: await prompt.ask("What is done or in progress?"),
-      decisions: await prompt.ask(
-        "What decisions or constraints should carry forward?",
-      ),
-      tried: await prompt.ask("What have you tried, or ruled out?"),
-      validation: await prompt.ask("What did you run, and what was the result?"),
-      nextAction: await prompt.ask("What is the next concrete action?", true),
-      openQuestions: await prompt.ask("What remains uncertain?"),
-    };
-  } finally {
-    prompt.close();
-  }
-
-  const capturedAt = new Date();
-  const content = formatHandoff(notes, git, capturedAt);
-  const destination = await saveHandoff(
-    git.repositoryRoot,
-    content,
-    capturedAt,
-    outputPath,
-  );
-
-  console.log(`\nSaved handoff: ${destination}`);
-  console.log("Review the file before sharing it with another agent.");
-}
-
-async function list(repositoryRoot: string): Promise<void> {
-  const handoffs = await listHandoffs(repositoryRoot);
-  if (handoffs.length === 0) {
-    console.log("No handoffs found. Run `workcontext capture` to create one.");
-    return;
-  }
-
-  console.log("Handoffs (newest first):");
-  for (const [index, path] of handoffs.entries()) {
-    console.log(`${index === 0 ? "* " : "  "}${path}`);
-  }
-}
-
-async function resume(cwd: string, repositoryRoot: string, args: string[]): Promise<void> {
-  if (args.length > 1) {
-    throw new Error("Usage: workcontext resume [path.md]");
-  }
-
-  const handoff = args[0]
-    ? await readHandoffPath(cwd, args[0])
-    : await readLatestHandoff(repositoryRoot);
-
-  if (!handoff) {
-    throw new Error("No handoffs found. Run `workcontext capture` first.");
-  }
-
-  process.stderr.write(`Reading handoff: ${handoff.path}\n`);
-  process.stdout.write(handoff.content);
-  if (!handoff.content.endsWith("\n")) {
-    process.stdout.write("\n");
-  }
 }
 
 function getInstalledPackageManager(action: PackageManagerAction) {
@@ -254,6 +62,18 @@ async function update(args: string[]): Promise<void> {
   console.log(`Updating WorkContext via ${manager}...`);
   runPackageManager(manager, "update");
   console.log("WorkContext is up to date.");
+}
+
+async function askWelcomeChoice(): Promise<string> {
+  const prompt = createInterface({ input: stdin, output: stdout });
+  try {
+    return await new Promise<string>((resolve) => {
+      prompt.once("close", () => resolve(""));
+      prompt.question("Choose 1-3, or press Enter to exit: ", resolve);
+    });
+  } finally {
+    prompt.close();
+  }
 }
 
 async function confirmUninstall(): Promise<boolean> {
@@ -302,8 +122,34 @@ async function main(args: string[]): Promise<void> {
   const [command, ...commandArgs] = args;
 
   if (!command) {
-    await showFirstRunWelcome(getPackageVersion());
+    const interactive = Boolean(stdin.isTTY && stdout.isTTY);
+    const shown = await showFirstRunWelcome(getPackageVersion());
+    if (shown && interactive) {
+      const choice = (await askWelcomeChoice()).trim();
+      if (choice === "1") {
+        await runWorkflow("capture", []);
+        return;
+      }
+      if (choice === "2") {
+        await runWorkflow("resume", []);
+        return;
+      }
+      if (choice === "3") {
+        console.log(help);
+        return;
+      }
+      if (!choice) return;
+    }
     console.log(help);
+    return;
+  }
+
+  if (command === "welcome") {
+    const plain = commandArgs.includes("--plain");
+    await showWelcome(getPackageVersion(), {
+      ...(plain ? { plain: true } : {}),
+      markShown: false,
+    });
     return;
   }
 
@@ -317,46 +163,15 @@ async function main(args: string[]): Promise<void> {
     return;
   }
 
-  if (command === "capture") {
-    await capture(commandArgs);
-    return;
-  }
-  if (command === "list") {
-    if (commandArgs.length > 0) {
-      throw new Error("Usage: workcontext list");
-    }
-    await list(readGitContext(process.cwd()).repositoryRoot);
-    return;
-  }
-  if (command === "resume") {
-    if (commandArgs.length > 1) {
-      throw new Error("Usage: workcontext resume [path.md]");
-    }
-    if (commandArgs.length === 1) {
-      await resume(process.cwd(), process.cwd(), commandArgs);
-      return;
-    }
-    await resume(
-      process.cwd(),
-      readGitContext(process.cwd()).repositoryRoot,
-      commandArgs,
-    );
-    return;
-  }
-  if (command === "update" || command === "upgrade") {
-    await update(commandArgs);
-    return;
-  }
-  if (command === "uninstall") {
-    await uninstall(commandArgs);
-    return;
-  }
-
-  throw new Error(`Unknown command: ${command}\n\n${help}`);
+  if (await runWorkflow(command, commandArgs)) return;
+  if (command === "update" || command === "upgrade") return update(commandArgs);
+  if (command === "uninstall") return uninstall(commandArgs);
+  throw new Error("Unknown command: " + command + "\n\n" + help);
 }
 
 main(process.argv.slice(2)).catch((error: unknown) => {
-  const message = error instanceof Error ? error.message : String(error);
-  console.error(`workcontext: ${message}`);
+  console.error(
+    "workcontext: " + (error instanceof Error ? error.message : String(error)),
+  );
   process.exitCode = 1;
 });

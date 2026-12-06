@@ -32,7 +32,7 @@ export const docsSections: DocsSection[] = [
         title: "Quickstart",
         href: "/docs/quickstart",
         summary:
-          "Capture one real checkpoint and resume it in another coding agent in under five minutes.",
+          "Build the source CLI, capture an interrupted session, and review a checkpoint.",
       },
     ],
   },
@@ -50,7 +50,19 @@ export const docsSections: DocsSection[] = [
         title: "Command reference",
         href: "/docs/cli",
         summary:
-          "capture, list, and resume: options, exit behavior, file locations, and output.",
+          "Source CLI commands for capture, watch, sessions, delivery, storage, and resume.",
+      },
+      {
+        title: "Session capture",
+        href: "/docs/session-capture",
+        summary:
+          "Select a Claude Code or Codex session and review bounded excerpts before saving.",
+      },
+      {
+        title: "Agent delivery",
+        href: "/docs/delivery",
+        summary:
+          "Send a reviewed checkpoint to a supported agent waiting on a local receive call.",
       },
     ],
   },
@@ -62,7 +74,7 @@ export const docsSections: DocsSection[] = [
         title: "Switching agents",
         href: "/docs/agents",
         summary:
-          "Hand work between Claude Code, Codex, OpenCode, Cursor, and anything else that reads Markdown.",
+          "Continue with another agent using a file, pasted checkpoint, or local receiver.",
       },
       {
         title: "Writing a handoff",

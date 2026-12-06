@@ -13,50 +13,72 @@ export const metadata: Metadata = {
 const questions = [
   {
     id: "why-not-automatic",
-    question: "Why is capture manual instead of automatic?",
+    question: "Does WorkContext watch every agent automatically?",
     answer: (
       <>
-        Automatic capture means reading agent sessions, terminal history, or
-        repository state without a person deciding what is worth keeping. That
-        is a much larger privacy and correctness claim than this project has
-        earned. A manual checkpoint is easy to inspect, correct, and delete, and
-        it is the smallest version worth testing. If people use it repeatedly,
-        automation can be considered with a clear consent model.
+        No. You explicitly select a Claude Code or Codex
+        session and start <code>watch</code> or <code>capture --session</code>.
+        WorkContext keeps bounded excerpts in memory until you save, clear, or
+        exit. It does not monitor every agent, terminal, or repository in the
+        background.
       </>
     ),
   },
   {
     id: "agent-detection",
-    question: "Does it detect which coding agents I have installed?",
+    question: "What does agent detection mean?",
     answer: (
       <>
-        No. The CLI never looks for Claude Code, Codex, OpenCode, Cursor, or any
-        other tool. It writes a Markdown file and prints Markdown to the
-        output. That is deliberate: nothing breaks when an agent changes its
-        internals, and you decide which agent sees the handoff.
+        The first-run welcome checks command availability on <code>PATH</code>
+        and lists what it finds, clearly marked as not connected. Run{" "}
+        <code>workcontext welcome</code> to show it again, or add{" "}
+        <code>--plain</code> for a version without the logo.
+        Separately, WorkContext can discover or read selected Claude
+        Code and Codex session logs. It does not inspect agent accounts or
+        settings, launch agents, or support every transcript format. The
+        Session reading is available in the published CLI.
       </>
     ),
   },
   {
     id: "does-it-call-a-model",
-    question: "Does it call a model or send my notes anywhere?",
+    question: "Does it call a model or upload my notes?",
     answer: (
       <>
-        No. There is no API key, no model call, and no network request. The
-        command pads your answers and Git metadata into a template and writes
-        the result locally.
+        WorkContext itself does not call a model or upload data to a WorkContext
+        service. Direct receiver delivery uses a local loopback connection.
+        However, native send starts a new turn through your installed Claude
+        Code or Codex agent, which may send the checkpoint to its configured
+        model service and use its normal tools and permissions.
       </>
     ),
   },
   {
-    id: "does-it-read-code",
-    question: "Does it read my source code?",
+    id: "native-resume",
+    question: "Can WorkContext continue in Claude Code or Codex directly?",
     answer: (
       <>
-        It does not read file contents. It runs standard Git commands to get the
-        repository name, branch, and the short status list. Git itself inspects
-        the working tree to compute that status; the handoff stores only the
-        paths and status codes.
+        The CLI can start a new turn in a selected persistent Claude Code
+        session or Codex CLI thread with <code>send --agent claude</code> or{" "}
+        <code>send --agent codex</code>. This is not attachment to an arbitrary
+        active terminal or foreground process. The checkpoint is reviewed
+        before sending, and the resumed agent acts under its normal
+        configuration. A Windows Codex live-thread check and a Claude
+        client/local-test-provider check were performed; hosted Claude, macOS,
+        and repeat-use value remain unverified.
+      </>
+    ),
+  },
+  {
+    id: "what-is-read",
+    question: "What can WorkContext read?",
+    answer: (
+      <>
+        It reads the session log you explicitly select and can include bounded
+        excerpts in a saved checkpoint. Git may provide branch, revision, and
+        changed-path metadata; if you explicitly request <code>--diff</code>,
+        the selected tracked-file diff is also read and can be saved. It does
+        not scan the whole source tree.
       </>
     ),
   },
@@ -65,10 +87,15 @@ const questions = [
     question: "Where are handoffs stored, and can I delete them?",
     answer: (
       <>
-        By default in <code>.workcontext/handoffs/</code> inside the repository,
-        or at a path you pass with <code>--output</code>. They are ordinary
-        Markdown files. Delete the directory or an individual file to remove
-        them. See <Link href="/docs/privacy">privacy and data</Link>.
+        The CLI stores dated files outside the project in a
+        per-user directory:{" "}
+        <code>%USERPROFILE%\.workcontext\handoffs\</code> on Windows,{" "}
+        <code>$XDG_DATA_HOME/workcontext/handoffs/</code> or{" "}
+        <code>~/.local/share/workcontext/handoffs/</code> on Linux/WSL, and{" "}
+        <code>~/Library/Application Support/WorkContext/handoffs/</code> on
+        macOS. Each project has a subdirectory inside the handoffs directory.
+        <code>WORKCONTEXT_HOME</code> can override the base directory.
+        See <Link href="/docs/privacy">privacy and data</Link>.
       </>
     ),
   },
@@ -77,9 +104,8 @@ const questions = [
     question: "Can a capture overwrite an existing handoff?",
     answer: (
       <>
-        Never. If saving to the default folder, a name collision gets a numeric
-        suffix. If you pass an explicit <code>--output</code> path that already
-        exists, the command refuses and exits with status 1.
+        Never. Default saves get a unique dated filename. An explicit{" "}
+        <code>--output</code> path that already exists is refused.
       </>
     ),
   },
@@ -88,10 +114,9 @@ const questions = [
     question: "Can my team share handoffs?",
     answer: (
       <>
-        Only the way you share any file. Commit the handoff, put it in a pull
-        request, or paste it into a shared document. There is no sync, no
-        account, no server, and no team workspace in this release. Shared team
-        context is a possible future direction but is not committed.
+        There is no sync or team service. The source build can send a reviewed
+        checkpoint to a receiver waiting in the same project and local OS-user
+        environment. Otherwise, export or paste the Markdown yourself.
       </>
     ),
   },
@@ -100,10 +125,9 @@ const questions = [
     question: "Do I need a Git repository?",
     answer: (
       <>
-        Yes. Every command must run inside a Git repository, because the
-        handoff records branch and changed-path metadata. If you want a
-        checkpoint outside Git, capture with <code>--output</code> from inside a
-        repository and move the file.
+        No. You can choose a project directory before{" "}
+        <code>git init</code>; the checkpoint clearly marks Git metadata as
+        unavailable.
       </>
     ),
   },
@@ -112,10 +136,11 @@ const questions = [
     question: "Will an agent pick this up automatically?",
     answer: (
       <>
-        Not unless you ask it to. Point the agent at the file or paste the
-        checkpoint, with an instruction to continue from the next action. The{" "}
-        <Link href="/docs/agents">switching agents</Link> page has the exact
-        wording.
+        Not automatically. For direct local delivery, the target agent must run
+        <code>workcontext receive</code> and wait for the sender. Otherwise,
+        paste the result of <code>workcontext resume</code> or give the agent
+        access to the exported Markdown file. See{" "}
+        <Link href="/docs/delivery">agent delivery</Link>.
       </>
     ),
   },
@@ -124,16 +149,27 @@ const questions = [
     question: "What is the tool bad at right now?",
     answer: (
       <ul className="prose-list-tight">
-        <li>It cannot know whether your notes are complete or accurate.</li>
         <li>
-          It has no vocabulary for large multi-repository tasks beyond the
-          current branch.
+          Session suggestions are heuristic, can be incomplete or wrong, and
+          require review.
         </li>
         <li>
-          It does not summarize; a vague capture produces a vague handoff.
+          It only reads selected Claude Code and Codex logs. Other agents,
+          unsaved editor buffers, and missing transcript events are unavailable.
         </li>
         <li>
-          It has no built-in viewer. Review happens in your editor.
+          File completion is not inferred reliably; inspect files and verify
+          validation results yourself.
+        </li>
+        <li>
+          Local receiver delivery does not transfer code or itself resume an
+          agent; the receiver must be waiting locally. Native resume starts a
+          new turn in a selected Claude Code or Codex session, but live
+          continuation has not been validated.
+        </li>
+        <li>
+          A warning-only pattern scan catches some common secret formats; it is
+          incomplete and never redacts automatically.
         </li>
       </ul>
     ),
@@ -166,9 +202,8 @@ export default function FaqPage() {
         <h2 id="still-unsure">Still unsure?</h2>
         <p>
           Read <Link href="/docs/quickstart">the quickstart</Link> and try one
-          capture on real work. If the checkpoint does not help the next
-          session, that is a useful result too. Open an issue with what was
-          missing.
+          real handoff. If the next agent still needs a re-brief, that is useful
+          evidence: open an issue describing what was missing.
         </p>
       </article>
     </>

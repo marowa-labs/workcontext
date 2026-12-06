@@ -5,7 +5,7 @@ import CodeBlock from "../../../components/CodeBlock";
 export const metadata: Metadata = {
   title: "The handoff file",
   description:
-    "Every section of a WorkContext checkpoint, where each value comes from, and what is never written into the file.",
+    "What a source-workflow checkpoint contains, which details are inferred, and what the review step controls.",
   alternates: {
     canonical: "https://www.workcontext.me/docs/handoff",
   },
@@ -18,16 +18,17 @@ export default function HandoffFormatPage() {
         <p className="eyebrow">REFERENCE · 01</p>
         <h1>The handoff file</h1>
         <p className="docs-lede">
-          A checkpoint is one Markdown file with a fixed structure. Six sections
-          come from you, one comes from Git, and one states plainly what the tool
-          did not do.
+          A checkpoint is portable Markdown with task notes, optional Git
+          identity, file progress, and—if you selected a session—bounded
+          conversation and tool-event excerpts. Review its provenance before
+          passing it on.
         </p>
       </header>
 
       <article className="prose">
         <h2 id="the-file">The file</h2>
         <CodeBlock
-          label=".workcontext/handoffs/handoff-….md"
+          label="~/.workcontext/handoffs/handoff-….md"
           code={`# WorkContext handoff
 
 > Review this checkpoint before sharing it with another coding agent.
@@ -61,26 +62,41 @@ Wire the dead-letter write and unskip those two tests.
 
 Whether we need a manual replay endpoint in this task or the next one.
 
+WorkContext-Metadata: {"schema":1,"id":"checkpoint-id","parent":"","task":"webhooks","project":"scheduler","branch":"fix/retry-backoff","revision":"base-revision","capturedAt":"2026-12-05T09:14:22.318Z"}
+
 ## Repository snapshot
 
 - Project: \`scheduler\`
 - Branch: \`fix/retry-backoff\`
+- Revision: \`base-revision\`
 - Captured at: 2026-12-05T09:14:22.318Z
 - Changed paths:
 - M src/queue/backoff.ts
 - A src/queue/retry-table.ts
 - M src/workers/webhooks.ts
 
+## File progress
+
+src/queue/backoff.ts [complete] helper implemented; tests still needed.
+src/workers/webhooks.ts [partial] wire retry helper into worker.
+
+## Selected session evidence
+
+Result: npm test -- webhooks — 2 dead-letter tests failed.
+
+## Continuation
+
+Inspect the named files and current workspace. Reproduce the failure before
+changing the dead-letter path.
+
 ## Capture notes
 
-- The notes above were entered by the developer.
-- The repository snapshot contains Git branch and changed-path status from Git.
-- Git may inspect working files to compute status; their contents are not
-  included in this handoff.
-- WorkContext did not capture coding-agent conversations.
+- Fields marked as drafted from excerpts need verification against the code.
+- The source transcript itself is not copied into this Markdown file.
+- Git metadata is optional when no local repository is available.
 - No tests or commands are claimed as run unless noted above by the developer.
 `}
-          caption="The heading and prompt order are fixed. Everything under your six responses is exactly what you typed."
+          caption="A session-based checkpoint can contain selected excerpts and Git identity. The exact sections vary with the inputs you choose."
         />
 
         <h2 id="provenance">Where each section comes from</h2>
@@ -95,36 +111,36 @@ Whether we need a manual replay endpoint in this task or the next one.
           <tbody>
             <tr>
               <td>Objective</td>
-              <td>You</td>
-              <td>Required. The capture will not save without it.</td>
+              <td>You or a session-derived suggestion</td>
+              <td>Must be specific enough to identify the task.</td>
             </tr>
             <tr>
               <td>Current state</td>
-              <td>You</td>
-              <td>Optional. Empty becomes “Not provided.”</td>
+              <td>You or session-derived suggestion</td>
+              <td>Verify suggested state against the working files.</td>
             </tr>
             <tr>
               <td>Decisions and constraints</td>
-              <td>You</td>
-              <td>Optional. The rules the next agent must not break.</td>
+              <td>You or session-derived suggestion</td>
+              <td>Suggestions are heuristic and may omit context.</td>
             </tr>
             <tr>
               <td>Tried or rejected</td>
-              <td>You</td>
-              <td>Optional. Stops the next agent repeating a dead end.</td>
+              <td>You or session-derived suggestion</td>
+              <td>Keep only attempts and outcomes supported by evidence.</td>
             </tr>
             <tr>
               <td>Validation performed</td>
-              <td>You</td>
+              <td>You or observed output</td>
               <td>
-                Optional, and never inferred. If you did not run it, it is not
-                claimed.
+                Review the command and result. The CLI cannot prove the command
+                belongs to this task.
               </td>
             </tr>
             <tr>
               <td>Next action</td>
-              <td>You</td>
-              <td>Required. The single most useful starting point.</td>
+              <td>You or session-derived suggestion</td>
+              <td>Must identify a concrete next check or action.</td>
             </tr>
             <tr>
               <td>Open questions</td>
@@ -133,18 +149,18 @@ Whether we need a manual replay endpoint in this task or the next one.
             </tr>
             <tr>
               <td>Repository snapshot</td>
-              <td>Git</td>
+              <td>Git, when available</td>
               <td>
-                Repository name, current branch, capture timestamp in UTC, and{" "}
-                <code>git status --short</code> paths.
+                Project identity, branch, revision, capture timestamp, and
+                changed paths; unavailable outside Git.
               </td>
             </tr>
             <tr>
               <td>Capture notes</td>
-              <td>Fixed boilerplate</td>
+              <td>Fixed notes and selected evidence</td>
               <td>
-                States the boundary: notes are yours, no conversations captured,
-                no commands claimed unless recorded.
+                Identifies which details were drafted, and includes only the
+                excerpts selected for the saved checkpoint.
               </td>
             </tr>
           </tbody>
@@ -158,7 +174,8 @@ Whether we need a manual replay endpoint in this task or the next one.
           </li>
           <li>
             <strong>Changed paths.</strong> Up to 30 entries from{" "}
-            <code>git status --short</code>, untracked files included. Beyond
+            <code>git status</code>, excluding WorkContext&apos;s legacy local
+            store. Beyond
             that, the file ends the list with{" "}
             <code>…and N more path(s)</code>.
           </li>
@@ -173,21 +190,29 @@ Whether we need a manual replay endpoint in this task or the next one.
           records the status line as Git printed it.
         </div>
 
-        <h2 id="never-included">What is never included</h2>
+        <h2 id="never-included">What is not included by default</h2>
         <ul>
-          <li>The contents of your files.</li>
-          <li>Conversations, prompts, or tool calls from any coding agent.</li>
-          <li>Commit messages, diffs, or branch history.</li>
+          <li>
+            The full source transcript; a saved session checkpoint includes
+            only selected, bounded excerpts.
+          </li>
+          <li>
+            Whole-project source contents. A diff is included only when you
+            explicitly select one with <code>--diff</code>.
+          </li>
+          <li>
+            Unsaved editor buffers, unsupported agent logs, or automatic
+            confirmation that a file is complete.
+          </li>
           <li>Issue tracker tickets, PR comments, or design docs.</li>
-          <li>Anything you did not type and Git did not report.</li>
         </ul>
 
         <h2 id="portability">Portability</h2>
         <p>
-          The file is plain Markdown with no frontmatter, no schema, and no
-          runtime. That means it works in a Git repository, an Obsidian vault, a
-          PR description, a paste buffer, or an agent prompt. Write it somewhere
-          else with <code>--output</code>:
+          The checkpoint is readable Markdown with a small machine-readable
+          metadata line. It can be opened in an editor, Obsidian, or an agent
+          prompt. The source CLI stores it outside the repository by default;
+          choose another destination with <code>--output</code>:
         </p>
         <CodeBlock
           label="terminal"
@@ -195,7 +220,7 @@ Whether we need a manual replay endpoint in this task or the next one.
 workcontext resume ../notes/webhooks-handoff.md`}
         />
         <p>
-          Naming, default location, and the no-overwrite rule are covered in the{" "}
+          Naming, per-user storage, and the no-overwrite rule are covered in the{" "}
           <Link href="/docs/cli">command reference</Link>.
         </p>
       </article>

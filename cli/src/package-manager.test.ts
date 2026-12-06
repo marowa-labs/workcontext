@@ -70,7 +70,7 @@ test("builds package-manager-specific update and uninstall commands", () => {
   assert.deepEqual(getPackageManagerCommand("brew", "update"), {
     executable: "brew",
     args: [
-      "install",
+      "reinstall",
       "https://raw.githubusercontent.com/marowa-labs/workcontext/main/Formula/workcontext.rb",
     ],
   });

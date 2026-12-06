@@ -5,7 +5,7 @@ import CodeBlock from "../../../components/CodeBlock";
 export const metadata: Metadata = {
   title: "Installation",
   description:
-    "Install the WorkContext CLI with npm, Bun, Homebrew, PowerShell, or from a source checkout.",
+    "Install the published WorkContext CLI or build it from source.",
   alternates: {
     canonical: "https://www.workcontext.me/docs/install",
   },
@@ -18,13 +18,19 @@ export default function InstallPage() {
         <p className="eyebrow">START HERE · 01</p>
         <h1>Installation</h1>
         <p className="docs-lede">
-          WorkContext ships as a Node.js CLI with a single command,{" "}
-          <code>workcontext</code>. Pick any install channel below. All of them
-          run the same local program.
+          The published package is <code>0.2.0</code>, with session capture,
+          per-user storage, project selection, local delivery, and native
+          resumption for selected persistent sessions.
         </p>
       </header>
 
       <article className="prose">
+        <div className="callout callout-warn">
+          <strong>Current release: 0.2.0.</strong> Install with your preferred
+          package manager below. Follow “From source” only if you want to build
+          the working checkout yourself.
+        </div>
+
         <h2 id="requirements">Requirements</h2>
         <ul>
           <li>
@@ -32,12 +38,9 @@ export default function InstallPage() {
             engine requirement and will not run on older versions.
           </li>
           <li>
-            <strong>Git.</strong> The CLI reads branch and changed-path status
-            from the repository you are in.
-          </li>
-          <li>
-            <strong>A Git repository.</strong> Run every command from inside the
-            repository you want to capture.
+            <strong>Git is optional.</strong> It adds
+            branch, revision, and status metadata when a local repository is
+            available.
           </li>
         </ul>
 
@@ -45,28 +48,28 @@ export default function InstallPage() {
         <CodeBlock
           label="npm"
           code="npm install --global @marowa-labs/workcontext"
-          caption="Works on macOS, Linux, and Windows with Node.js installed."
+          caption="Installs the published 0.2.0 package on macOS, Linux, and Windows."
         />
 
         <h2 id="bun">Bun</h2>
         <CodeBlock
           label="bun"
           code="bun add --global @marowa-labs/workcontext"
-          caption="Bun installs the same Node-based CLI, so Node.js 20.9+ is still required."
+          caption="Installs the published 0.2.0 package; Node.js 20.9+ is still required."
         />
 
         <h2 id="homebrew">Homebrew</h2>
         <CodeBlock
           label="homebrew"
           code="brew install https://raw.githubusercontent.com/marowa-labs/workcontext/main/Formula/workcontext.rb"
-          caption="macOS and Linux. The formula depends on the node formula."
+          caption="Installs the published 0.2.0 package on macOS and Linux."
         />
 
         <h2 id="shell">Shell installer</h2>
         <p>
-          On macOS or Linux, install with the project&apos;s POSIX shell
-          installer. It checks for Node.js 20.9+ and npm before installing the
-          CLI globally.
+          On macOS or Linux, the POSIX shell installer checks for Node.js
+          20.9+ and npm, then installs the published <code>0.2.0</code>{" "}
+          package globally.
         </p>
         <CodeBlock
           label="shell"
@@ -75,9 +78,9 @@ export default function InstallPage() {
 
         <h2 id="windows">Windows</h2>
         <p>
-          Install Node.js 20.9+ and Git, then run from PowerShell. The script
-          checks your Node version, installs through npm, and does not change
-          your execution policy permanently.
+          Install Node.js 20.9+ and run from PowerShell. The script installs
+          the published <code>0.2.0</code> package through npm and does not
+          change your execution policy permanently.
         </p>
         <CodeBlock
           label="powershell"
@@ -86,15 +89,14 @@ export default function InstallPage() {
 
         <h2 id="without-installing">Try it without installing</h2>
         <p>
-          If you only want to see the prompts once, run the published package
-          through <code>npx</code> from inside a repository:
+          To try the published capture flow once, run:
         </p>
         <CodeBlock label="npm" code="npx @marowa-labs/workcontext capture" />
 
         <h2 id="from-source">From a source checkout</h2>
         <p>
-          Use this path if you want to read the code, run the test suite, or test
-          a change before it is published.
+          Use this path to build the current workflow from source, including
+          selected session capture and local delivery.
         </p>
         <CodeBlock
           label="shell"
@@ -103,7 +105,7 @@ cd workcontext/cli
 npm ci
 npm test
 npm link`}
-          caption="npm link exposes the workcontext command globally, pointing at your checkout."
+          caption="npm link exposes the source checkout's workcontext command globally."
         />
         <p>
           If you would rather not link it globally, build and call the entry
@@ -120,17 +122,19 @@ node /path/to/workcontext/cli/dist/index.js capture`}
           label="shell"
           code={`workcontext --version
 workcontext --help`}
-          caption="--version prints 0.1.0 for this release. --help lists capture, list, and resume."
+          caption="The published release prints 0.2.0 and includes watch, sessions, receive, send, update, and uninstall."
         />
 
         <h2 id="package-names">A note on package names</h2>
         <p>
           Older drafts of the site referred to{" "}
-          <code>@marowa-labs/workcontext-cli</code>. Both names resolve to the
-          same 0.1.0 release; the short name{" "}
+          <code>@marowa-labs/workcontext-cli</code>. That separate package name
+          remains on the old 0.1.0 release; the short name{" "}
           <code>@marowa-labs/workcontext</code> is the one to use going forward.
           If you have the older package installed, uninstall it before switching
-          so you do not end up with duplicate global links.
+          so you do not end up with duplicate global links. Both npm
+          package names may be installed side by side; the old package name
+          remains on its original 0.1.0 release.
         </p>
 
         <h2 id="troubleshooting">Troubleshooting</h2>
@@ -157,8 +161,9 @@ workcontext --help`}
                 <code>Git command failed (rev-parse --show-toplevel)</code>
               </td>
               <td>
-                You are not inside a Git repository, or Git is not installed.
-                Run <code>git status</code> in the same directory to confirm.
+                The published <code>0.2.0</code> command supports projects
+                without Git. Use{" "}
+                <code>--dir</code> to select a project folder.
               </td>
             </tr>
             <tr>

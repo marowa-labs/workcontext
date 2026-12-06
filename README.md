@@ -1,48 +1,52 @@
 # WorkContext
 
 <p align="center">
-  <img src="public/images/workcontext-handoff.svg" alt="Illustration of WorkContext turning developer-entered notes and Git metadata into a reviewable Markdown handoff to paste into another coding agent." width="100%" />
+  <img src="public/images/workcontext-handoff.svg" alt="Illustration of WorkContext turning selected coding-session evidence and developer notes into a reviewed Markdown handoff." width="100%" />
 </p>
 
 WorkContext is a free, open-source project exploring a focused problem: carrying
 the important state of an AI-assisted coding task between sessions and coding
 agents.
 
-The experimental CLI creates a local, human-reviewed Markdown checkpoint from
-notes you enter and Git metadata. It is a handoff tool, not a coding agent, and
-does not yet integrate directly with other agents.
+The CLI release (`0.2.0`) can draft a Markdown checkpoint from a
+selected Claude Code or Codex session, notes, and optional Git evidence. Review
+it, save it outside the worktree, then resume manually or deliver it to a local
+waiting receiver, or start a new turn in a selected Claude Code or Codex
+session.
 
-## What the CLI does
+## Try the CLI
 
-- `workcontext capture [--output <path.md>]` asks for the goal, current state,
-  decisions, attempts, validation, next action, and open questions.
-- It records the repository name, Git branch, and changed-path status, then
-  saves a Markdown handoff under `.workcontext/handoffs/` by default.
-- `workcontext list` lists saved handoffs; `workcontext resume [path.md]`
-  prints the latest one or a Markdown file you specify.
-- `workcontext update` and `workcontext upgrade` update a recognized global
-  install; `workcontext uninstall` removes it after confirmation.
-- `workcontext uninstall --yes` (or `-y`) confirms non-interactively.
-- The first bare `workcontext` launch shows a one-time welcome and lists
-  supported agent CLI commands found on `PATH`. It checks command availability
-  only; it does not connect to an agent or inspect its settings or sessions.
-- `workcontext`, `workcontext help`, `workcontext --help`, and `workcontext -h`
-  show help; `workcontext --version` and `workcontext -v` print the CLI version.
-- Existing handoff files are not overwritten.
+Install the published CLI with npm or Bun, or build it from `cli/` with
+`npm ci` and `npm run build`.
 
-The notes are user-entered; the Git snapshot contains branch and changed-path
-metadata, not source-file contents. Git may inspect working files to calculate
-status. The CLI does not capture agent conversations, call an AI service, or
-send runtime data over the network. Handoff files are plain text; review them
-before sharing or committing them.
+- Run `workcontext watch --dir <project>` to select a source session. Type
+  `save` when you want to draft and review a checkpoint; WorkContext does not
+  detect agent shutdown automatically.
+- Use `workcontext capture --dir <project> --task <name>` for a manual
+  checkpoint. Git is optional. Scripts can provide named fields via
+  `--json`.
+- Use `workcontext list --all` to find saved work. `workcontext resume` prints
+  the continuation instructions. For direct local transfer, the receiving
+  agent runs `workcontext receive --name <label>` and the sender runs
+  `workcontext send`.
+- For native continuation, `workcontext send --agent claude` or
+  `workcontext send --agent codex` starts a new turn in a selected persistent
+  session after review. It does not attach to an arbitrary active terminal.
+- Observation is opt-in and keeps up to 40 recent excerpts in memory. The raw
+  transcript is not copied, but selected excerpts can appear in the saved
+  checkpoint. A heuristic warning flags some common secret patterns but does
+  not redact them. Review or redact sensitive content before saving or sending.
+- See the [CLI guide](cli/README.md) for review controls, storage locations,
+  installation, and release differences.
 
 ## Project status
 
 - **Stage:** early testing; the CLI is an experimental prototype.
 - **License:** MIT.
-- **Current published package:** `@marowa-labs/workcontext@0.1.0`.
+- **Current published package:** `@marowa-labs/workcontext@0.2.0`.
+- **Previous published release:** `@marowa-labs/workcontext@0.1.0`.
 - **Previous package name:** `@marowa-labs/workcontext-cli@0.1.0` remains available.
-- **Integrations:** no native coding-agent or app integrations.
+- **Source adapters:** selected Claude Code and Codex JSONL logs, local delivery to a waiting agent, and native resume of selected persistent sessions.
 
 ## Install and try the CLI
 
@@ -64,7 +68,10 @@ following earlier instructions. The shell installer, Homebrew formula, and
 PowerShell installer target the current package. See the
 [CLI guide](cli/README.md) for prerequisites and source-checkout steps.
 
-After installing, run these commands inside a Git repository:
+The installed public package is version `0.2.0`; Git is optional and new
+project folders are supported.
+
+After installing the published package, run:
 
 ```bash
 workcontext capture
@@ -74,10 +81,9 @@ workcontext --help
 workcontext --version
 ```
 
-For package maintenance, the source also supports `workcontext update`,
-`workcontext upgrade`, and `workcontext uninstall [--yes]`. The published
-`0.1.0` package does not include these commands or the first-run welcome;
-they will be available in a later release.
+The CLI also has `sessions`, `watch`, `receive`, `send`, `update`, and
+`uninstall` commands. Update works for supported global npm, Bun, and Homebrew
+installs; source and linked installs should be managed directly.
 
 ## Run the website locally
 

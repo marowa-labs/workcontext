@@ -1,16 +1,17 @@
 # Security Policy
 
 WorkContext is an early-stage project with a website and an experimental,
-local-only CLI. It is not a hosted context service. The CLI currently asks the
-developer for notes, reads Git branch and changed-path status, and writes a
-plain-text Markdown handoff.
+local CLI. It is not a hosted context service. The published CLI is
+`0.2.0`, with optional session observation, reviewed delivery, and native
+resume for selected persistent sessions.
 
 ## Supported versions
 
 We accept reports about the current `main` branch and the published CLI
 packages, `@marowa-labs/workcontext@0.1.0` and the earlier
-`@marowa-labs/workcontext-cli@0.1.0`, on a best-effort basis. This project does
-not offer a production security SLA.
+`@marowa-labs/workcontext-cli@0.1.0`, on a best-effort basis. The current
+`0.2.0` release is covered on a best-effort basis; we cannot promise a response
+or fix timeline.
 
 ## Reporting a vulnerability
 
@@ -31,30 +32,44 @@ timeline.
 
 ## Current data and security boundaries
 
-- `workcontext capture` asks the developer to enter checkpoint notes and runs
-  Git commands to find the repository, branch, and changed paths.
-- Git may inspect working files to calculate status. The handoff includes Git
-  metadata and user-entered notes, not source-file contents.
-- Handoffs are plain Markdown saved under `.workcontext/handoffs/` or at a
-  path selected with `--output`. The CLI does not overwrite existing files.
-- The CLI does not read coding-agent conversations, call an AI service, or send
-  runtime data over the network.
-- Notes and changed paths can still reveal sensitive information. Review the
-  output before sharing or committing it, and do not enter credentials or
-  secrets.
+- In the source workflow, session observation is opt-in and reads one selected
+  Claude Code or Codex JSONL log. WorkContext keeps up to 40 recent excerpts
+  in memory; it does not copy the full transcript. Selected excerpts can be
+  included in a checkpoint after the developer reviews and saves it.
+- The source workflow can inspect local Git metadata and, when requested, a
+  bounded diff for one tracked path. Git is optional; a new project can be
+  captured without initializing a repository.
+- Checkpoints and recoverable drafts are plain text stored in per-user
+  directories by default. An explicitly requested Markdown export can be
+  written elsewhere. The CLI does not overwrite existing checkpoint files.
+- The local `send`/`receive` workflow communicates only with an authenticated
+  receiver on the same machine over loopback. WorkContext itself does not send
+  checkpoint or transcript data to an AI service or hosted WorkContext
+  service. Native `send --agent` invokes the installed Claude Code CLI or Codex
+  App Server to resume a selected session; that agent may send the checkpoint
+  to its configured model service and use its normal tools and permissions.
+  Install and package-update commands use their package manager and may access
+  its configured registries.
+- Transcripts, diffs, notes, and paths may contain sensitive information.
+  The source CLI has a warning-only heuristic scan for some common secret
+  patterns. It is incomplete and does not redact values. Review and redact
+  content before saving, sending, or sharing it; checkpoint files are not
+  encrypted.
 
-These details describe the current CLI prototype, not a guarantee about future
-features.
+These details describe the current implementation, not a guarantee about
+future versions.
 
 ## Secure use and contribution
 
 - Never commit API keys, passwords, tokens, or other secrets.
-- Review handoff files before sharing or committing them; they are not
-  encrypted.
+- Review checkpoint, draft, and export files before sharing or committing
+  them; they are not encrypted.
 - Keep dependencies current and report suspected vulnerabilities privately
   using the process above.
-- Do not add data collection, session capture, or network transmission without
-  an explicit product decision and clear user consent.
+- Preserve opt-in observation, data minimization, explicit review, and local
+  delivery boundaries. Do not add analytics, hosted data transfer, or broader
+  session/repository access without an explicit product decision and clear
+  user consent.
 
 ## License
 

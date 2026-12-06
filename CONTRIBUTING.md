@@ -1,8 +1,9 @@
 # Contributing to WorkContext
 
-Thanks for considering a contribution. WorkContext is an early open-source
-project; the current goal is to validate a useful, trustworthy handoff for
-AI-assisted coding work before expanding into a larger context platform.
+Thanks for considering a contribution. WorkContext is an early open-source project. The current goal is to validate
+whether a useful, trustworthy coding-task handoff saves time in real work.
+The published CLI is `0.2.0`. The `0.1.0` package remains an earlier manual
+prototype.
 
 ## Ways to help
 
@@ -13,9 +14,10 @@ AI-assisted coding work before expanding into a larger context platform.
 - Try the project locally and report a reproducible issue.
 
 Please distinguish observed user needs from assumptions or proposed features.
-The CLI is an experimental local prototype: it creates and prints Markdown
-handoffs, but it does not capture agent sessions or integrate with coding
-agents.
+The source CLI can observe a selected Claude Code or Codex JSONL log, but it
+does not launch or control the source agent. Observation is opt-in; review and
+explicitly save any checkpoint. Direct delivery is limited to a local,
+foreground receiver that the target session starts itself.
 
 ## Development setup
 
@@ -28,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-To test the CLI prototype:
+To test the source CLI workflow:
 
 ```bash
 cd cli
@@ -37,9 +39,10 @@ npm test
 npm link
 ```
 
-Run `workcontext capture` from a Git repository, then review the generated
-Markdown before sharing it. See [the CLI testing guide](cli/README.md) for
-current limitations.
+Run `workcontext capture --dir <project>` to create a checkpoint. Git is
+optional in the source workflow; transcript observation is also opt-in.
+Review the generated content before saving, sending, or sharing it. See
+[the CLI guide](cli/README.md) for version differences and limitations.
 
 Run the available checks before opening a pull request:
 
@@ -55,9 +58,11 @@ npm run cli:test
 - Keep changes focused and explain the user problem they address.
 - Include screenshots for visual changes when useful.
 - Update documentation when behavior or setup changes.
-- Do not expand repository access beyond the CLI's explicit branch and
-  changed-path snapshot, or add analytics, session capture, or cloud data
-  transfer, without an explicit product decision and clear user consent.
+- Preserve explicit user control over session selection, observation, review,
+  saving, and delivery. Keep transcript capture bounded and avoid persisting
+  full logs.
+- Do not add analytics, cloud data transfer, or broader repository access
+  without an explicit product decision and clear user consent.
 
 For larger changes, open an issue first so the approach can be discussed.
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Privacy and data",
   description:
-    "What the WorkContext CLI reads, where it stores checkpoints, and what is never sent over the network.",
+    "What WorkContext reads from selected sessions, what a saved checkpoint contains, and where local data is stored.",
   alternates: {
     canonical: "https://www.workcontext.me/docs/privacy",
   },
@@ -17,8 +17,10 @@ export default function PrivacyPage() {
         <p className="eyebrow">TRUST · 01</p>
         <h1>Privacy and data</h1>
         <p className="docs-lede">
-          WorkContext is local-first by design. The CLI does not have a backend,
-          does not send analytics, and does not require an account.
+          WorkContext needs no account or backend and makes no
+          model call or cloud sync on its own. Session reading and delivery are
+          explicit workflows; a native resumed agent can use its own model
+          service. Review what is saved and sent.
         </p>
       </header>
 
@@ -26,62 +28,104 @@ export default function PrivacyPage() {
         <h2 id="what-it-reads">What the CLI reads</h2>
         <ul>
           <li>
-            <strong>Your keyboard input.</strong> The notes you type into the
-            prompts during <code>workcontext capture</code>.
+            <strong>Your input.</strong> Notes and corrections entered during
+            capture and review.
           </li>
           <li>
-            <strong>Git metadata.</strong> Through standard Git commands executed
-            locally (<code>git rev-parse</code>, <code>git branch</code>,{" "}
-            <code>git status</code>), it reads the repository name, current branch
-            name, and changed file paths.
+            <strong>A session log you select.</strong> The CLI can read
+            supported Claude Code or Codex JSONL logs. It extracts recent public
+            messages and tool events; it ignores reasoning and system messages.
           </li>
           <li>
-            <strong>Working files (via Git).</strong> Git itself inspects your
-            working tree to determine file status (modified, added, untracked).
-            WorkContext reads the resulting status lines.
+            <strong>Native session selection.</strong> Claude resume reads the
+            selected transcript&apos;s session and project identifiers.
+            Codex&apos;s local App Server lists CLI threads for the selected
+            project. WorkContext sends the reviewed checkpoint as a new turn
+            through that agent interface; it does not import the full session
+            transcript as part of native delivery.
+          </li>
+          <li>
+            <strong>Git metadata.</strong> When available, local Git commands
+            read the repository, branch, revision, and changed-path status.
+            Git itself inspects the working tree to compute that status.
+          </li>
+          <li>
+            <strong>Selected diffs.</strong> If you explicitly pass{" "}
+            <code>--diff</code>, the CLI reads a bounded diff for that tracked
+            path. It does not scan all project source files.
           </li>
         </ul>
 
-        <h2 id="what-is-never-read">What is never read</h2>
-        <ul>
-          <li>
-            <strong>File contents.</strong> WorkContext never reads the source
-            code inside your files. The changed-path list contains filenames
-            only.
-          </li>
-          <li>
-            <strong>Coding agent conversations.</strong> It does not read your chat
-            history with Claude Code, Codex, OpenCode, or Cursor.
-          </li>
-          <li>
-            <strong>Environment variables or credentials.</strong> It ignores
-            everything outside the repository state and your manual prompt
-            answers.
-          </li>
-        </ul>
+        <h2 id="temporary-observation">What stays temporary</h2>
+        <p>
+          During <code>watch</code>, WorkContext keeps up to 40 recent excerpts
+          in memory. It does not copy the full transcript into its store.
+          <code>pause</code> stops new collection; <code>clear</code> discards
+          the current excerpts; stopping without saving discards the buffer.
+          The source agent may independently retain its own transcript.
+        </p>
+
+        <h2 id="saved-content">What a saved checkpoint contains</h2>
+        <p>
+          Saving is explicit. The Markdown may contain your notes, selected
+          session excerpts, Git metadata, structured file progress, and a
+          selected diff if requested. Draft JSON is written only if you
+          explicitly choose <code>save draft</code>. A small pattern scan warns
+          about some common credential formats before saving or sending. It
+          reports only the match type and line number, is incomplete, and does
+          not redact anything. Review and redact sensitive content yourself.
+        </p>
 
         <h2 id="where-data-is-stored">Where data is stored</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>System</th>
+              <th>Default handoff directory</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Windows</td>
+              <td><code>%USERPROFILE%\.workcontext\handoffs\</code></td>
+            </tr>
+            <tr>
+              <td>Linux and WSL</td>
+              <td>
+                <code>$XDG_DATA_HOME/workcontext/handoffs/</code>, or{" "}
+                <code>~/.local/share/workcontext/handoffs/</code>
+              </td>
+            </tr>
+            <tr>
+              <td>macOS</td>
+              <td>
+                <code>~/Library/Application Support/WorkContext/handoffs/</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
         <p>
-          By default, every captured handoff is saved locally inside your Git
-          repository at:
+          Each project gets its own subdirectory below the handoffs directory.
+          On WSL, the Linux home directory is used by default, separate from the
+          Windows home directory.
         </p>
-        <pre><code>.workcontext/handoffs/handoff-&lt;timestamp&gt;.md</code></pre>
         <p>
-          If you use the <code>--output</code> flag, it is written to the exact
-          path you specify (such as an Obsidian vault folder).
+          The CLI can override the base directory with an absolute{" "}
+          <code>WORKCONTEXT_HOME</code>. <code>--output</code> writes to the
+          explicit path you choose.
         </p>
-        <div className="callout">
-          <strong>Git status.</strong> Because <code>.workcontext/</code> lives
-          inside your repository, Git will notice untracked handoff files. You can
-          commit them to share with teammates, or add <code>.workcontext/</code> to
-          your <code>.gitignore</code> if you want them strictly local.
-        </div>
 
         <h2 id="network">Network activity</h2>
         <p>
-          The CLI makes <strong>zero network calls</strong>. There is no telemetry,
-          no analytics, no crash reporting, and no cloud backup. When you run the
-          CLI, nothing leaves your machine.
+          WorkContext does not make model, analytics, telemetry, or cloud-sync
+          requests on its own. Direct receiver delivery runs over an
+          authenticated loopback connection on your machine; the checkpoint is
+          not uploaded to a WorkContext service. Native send starts a new turn
+          through the installed Claude Code CLI or Codex App Server. That agent
+          may send the checkpoint and subsequent prompts to its configured
+          model service and may use its normal tools, network access, and
+          permissions. Package installation and updates use the package
+          manager&apos;s normal network access.
         </p>
 
         <h2 id="website">The website</h2>
@@ -92,9 +136,9 @@ export default function PrivacyPage() {
 
         <h2 id="deletion">Deleting your data</h2>
         <p>
-          To delete your handoffs, simply remove the <code>.workcontext/</code>{" "}
-          directory from your repository or delete individual files. Because
-          everything is local Markdown, you are always in complete control.
+          Delete individual Markdown checkpoints or the WorkContext handoff
+          directory in your per-user data location. Delete saved draft JSON
+          separately. Explicit exports remain at their chosen paths.
         </p>
 
         <p>

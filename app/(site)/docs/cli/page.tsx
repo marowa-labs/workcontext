@@ -5,7 +5,7 @@ import CodeBlock from "../../../components/CodeBlock";
 export const metadata: Metadata = {
   title: "Command reference",
   description:
-    "Reference for workcontext capture, list, and resume: options, filenames, exit behavior, and non-overwrite rules.",
+    "Reference for WorkContext CLI capture, watch, sessions, list, resume, receive, and send commands.",
   alternates: {
     canonical: "https://www.workcontext.me/docs/cli",
   },
@@ -15,127 +15,159 @@ export default function CliReferencePage() {
   return (
     <>
       <header className="docs-header">
-        <p className="eyebrow">REFERENCE · 02</p>
+        <p className="eyebrow">REFERENCE · CLI 0.2.0</p>
         <h1>Command reference</h1>
         <p className="docs-lede">
-          The CLI has three commands: <code>capture</code>, <code>list</code>, and{" "}
-          <code>resume</code>. All commands must be run from inside a Git
-          repository.
+          This reference describes the published CLI and its current command
+          set.
         </p>
       </header>
 
       <article className="prose">
-        <h2 id="global-flags">Global flags</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Flag</th>
-              <th>Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>--help</code>, <code>-h</code>, <code>help</code></td>
-              <td>Prints usage help and exits with status 0.</td>
-            </tr>
-            <tr>
-              <td><code>--version</code>, <code>-v</code></td>
-              <td>Prints version (0.1.0) and exits with status 0.</td>
-            </tr>
-          </tbody>
-        </table>
-
         <h2 id="capture">workcontext capture</h2>
         <p>
-          Prompts you for checkpoint notes, reads Git status, and writes a
-          timestamped Markdown file.
+          Drafts and reviews a checkpoint from your notes, a selected transcript,
+          and optional Git evidence. Git is not required.
         </p>
-        <CodeBlock label="usage" code="workcontext capture [--output <path.md>]" />
+        <CodeBlock
+          label="usage"
+          code={`workcontext capture [--dir folder] [--task name] [--output file.md]
+  [--json file|-] [--session file.jsonl] [--diff relative-file]
+  [--yes | --preview]`}
+        />
         <ul>
           <li>
-            <strong>--output &lt;path.md&gt;</strong>: Optional. Writes the
-            handoff to the specified path instead of the repository default. The
-            file extension must be <code>.md</code>.
+            <code>--dir</code> selects a project directory, including a new
+            folder without Git.
           </li>
           <li>
-            <strong>Non-overwrite protection</strong>: WorkContext will{" "}
-            <strong>never</strong> overwrite an existing file. If you provide an
-            explicit output path and a file already exists there, the command
-            fails immediately with an error. If saving to the default repository
-            folder, it checks for name collisions and appends a numeric suffix (
-            <code>-000.md</code>, <code>-001.md</code>).
+            <code>--task</code> labels a task so its checkpoints can be selected
+            independently.
+          </li>
+          <li>
+            <code>--session</code> reads a supported Claude Code or Codex
+            JSONL transcript and drafts candidate fields from recent excerpts.
+          </li>
+          <li>
+            <code>--diff</code> includes a bounded diff for one tracked path.
+            Review it before saving.
+          </li>
+          <li>
+            <code>--json file</code> or <code>--json -</code> supplies named,
+            multiline fields. Scripts need <code>--yes</code> to save.
+          </li>
+          <li>
+            <code>--preview</code> prints the draft and validation gaps without
+            saving.
+          </li>
+          <li>
+            <code>--output</code> writes an export to a chosen Markdown path;
+            existing files are never overwritten.
           </li>
         </ul>
+
+        <h2 id="watch">workcontext watch</h2>
+        <p>
+          Watches one selected session log in memory. Type <code>save</code> to
+          draft and review a checkpoint; <code>pause</code>,{" "}
+          <code>resume</code>, <code>clear</code>, and <code>stop</code> control
+          observation.
+        </p>
         <CodeBlock
-          label="default destination"
-          code=".workcontext/handoffs/handoff-2026-12-05T09-14-22-318Z-000.md"
+          label="usage"
+          code={`workcontext watch [--session file.jsonl] [--dir folder]
+  [--task name] [--diff relative-file] [--output file.md]`}
         />
+        <p>
+          WorkContext does not copy the full transcript. A saved checkpoint
+          does include selected excerpts. Unsaved in-memory excerpts are
+          discarded when the observer exits.
+        </p>
+
+        <h2 id="sessions">workcontext sessions</h2>
+        <p>
+          Lists recent supported session logs that match the selected project.
+          It does not launch the associated agent.
+        </p>
+        <CodeBlock label="usage" code="workcontext sessions [--dir folder]" />
 
         <h2 id="list">workcontext list</h2>
         <p>
-          Lists all saved handoffs in the current repository, ordered from
-          newest to oldest.
+          Lists checkpoints for the selected project. Add <code>--task</code>{" "}
+          to filter by task, or <code>--all</code> to find saved checkpoints
+          across projects from any directory.
         </p>
-        <CodeBlock label="usage" code="workcontext list" />
-        <p>
-          The newest handoff is marked with an asterisk (*). If no handoffs are
-          found, it prints a helpful message and exits cleanly.
-        </p>
+        <CodeBlock
+          label="usage"
+          code={`workcontext list [--dir folder] [--task name]
+workcontext list --all`}
+        />
 
         <h2 id="resume">workcontext resume</h2>
         <p>
-          Prints the content of a handoff to stdout so you can review it or pass
-          it to an agent.
+          Prints a selected or latest checkpoint to stdout. The CLI warns when
+          available project, branch, revision, path, or selected-diff evidence
+          has changed. This check cannot prove the checkpoint is still accurate.
         </p>
-        <CodeBlock label="usage" code="workcontext resume [path.md]" />
-        <ul>
-          <li>
-            <strong>No argument</strong>: Reads and prints the newest handoff from
-            the repository&apos;s <code>.workcontext/handoffs/</code> folder.
-          </li>
-          <li>
-            <strong>With a path</strong>: Reads and prints the handoff at the
-            given relative or absolute path (useful for Obsidian vaults or
-            external notes folders).
-          </li>
-          <li>
-            <strong>Stderr vs stdout</strong>: Status messages (like{" "}
-            <code>Reading handoff: ...</code>) go to stderr. The Markdown content
-            goes to stdout. This makes it safe to pipe or redirect the output
-            without polluting your scripts.
-          </li>
-        </ul>
         <CodeBlock
-          label="example pipe"
-          code="workcontext resume > handoff.md"
-          caption="Redirects the newest checkpoint to a clean handoff file."
+          label="usage"
+          code={`workcontext resume [file.md | checkpoint-id]
+  [--dir folder] [--task name]`}
         />
 
-        <h2 id="exit-codes">Exit codes</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Code</th>
-              <th>Meaning</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>0</code></td>
-              <td>Success.</td>
-            </tr>
-            <tr>
-              <td><code>1</code></td>
-              <td>
-                Error (not a Git repo, missing required answer, file already
-                exists, output not .md, or I/O failure).
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <h2 id="receive-send">workcontext receive and send</h2>
+        <p>
+          <code>receive</code> waits once for a reviewed checkpoint in the same
+          local project. <code>send</code> can deliver to a waiting receiver or
+          resume a selected Claude Code or Codex session. It displays the
+          destination and content, then asks for confirmation.
+        </p>
+        <CodeBlock
+          label="usage"
+          code={`workcontext receive --name session-label [--dir folder]
+workcontext send [file.md | checkpoint-id] [--dir folder]
+  [--task name] [--to receiver-id] [--yes]
+workcontext send [file.md | checkpoint-id] --agent claude
+  [--session transcript.jsonl] [--yes]
+workcontext send [file.md | checkpoint-id] --agent codex
+  [--session thread-id] [--yes]`}
+        />
+        <p>
+          See <Link href="/docs/delivery">agent delivery</Link> for receiver
+          requirements, native session resumption, and fallback behavior.
+          Native delivery starts a new turn in a selected persistent session; it
+          does not attach to an arbitrary active terminal. The selected agent
+          uses its normal permissions and service.
+        </p>
+
+        <h2 id="storage">Storage</h2>
+        <p>
+          Checkpoints are dated and stored in per-user directories outside the
+          project by default. Set an absolute <code>WORKCONTEXT_HOME</code> to
+          override the base. See <Link href="/docs/privacy">privacy and data</Link>{" "}
+          for platform paths and what a saved checkpoint can contain.
+        </p>
+
+        <h2 id="global-flags">Global commands</h2>
+        <CodeBlock
+          label="terminal"
+          code={`workcontext --help
+workcontext --version
+workcontext update
+workcontext uninstall`}
+        />
+        <p>
+          Maintenance commands depend on a supported global package-manager
+          install. For the complete CLI guide, see the{" "}
+          <a href="https://github.com/marowa-labs/workcontext/blob/main/cli/README.md">
+            CLI README
+          </a>
+          .
+        </p>
 
         <p>
-          Next: <Link href="/docs/agents">switching agents</Link>.
+          Next: <Link href="/docs/session-capture">session capture</Link> and{" "}
+          <Link href="/docs/delivery">agent delivery</Link>.
         </p>
       </article>
     </>

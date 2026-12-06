@@ -5,7 +5,7 @@ import CodeBlock from "../../../components/CodeBlock";
 export const metadata: Metadata = {
   title: "Quickstart",
   description:
-    "Capture one real WorkContext checkpoint and resume it in another coding agent in under five minutes.",
+    "Capture an interrupted Claude Code or Codex session and review a portable WorkContext handoff.",
   alternates: {
     canonical: "https://www.workcontext.me/docs/quickstart",
   },
@@ -15,133 +15,96 @@ export default function QuickstartPage() {
   return (
     <>
       <header className="docs-header">
-        <p className="eyebrow">START HERE · 02</p>
+        <p className="eyebrow">START HERE · CLI 0.2.0</p>
         <h1>Quickstart</h1>
         <p className="docs-lede">
-          One capture, one resume. Do this on a task you are actually in the
-          middle of, not a demo repository, so the handoff has something real to
-          say.
+          Install the CLI, select a real task, and inspect what WorkContext
+          proposes before saving anything.
         </p>
       </header>
 
       <article className="prose">
+        <h2>Ask your coding agent</h2>
+        <p>Open the agent in the same working folder with WorkContext installed. Copy the prompt that matches your situation.</p>
+        <CodeBlock label="Before the first agent stops" code="Save this task before you stop. Use WorkContext to draft a named checkpoint with the files you edited, what is still unfinished, the last test result, and the next concrete step. Show me the draft for review, then save it after I approve and give me its ID." />
+        <CodeBlock label="In the new agent after an unexpected stop" code="The previous agent stopped without saving. Recover its work with WorkContext in this project. Show me the candidate sessions and their task previews if the choice is unclear. Use the selected transcript to draft a checkpoint, verify its claims against the files, and tell me the first concrete next step." />
+        <p>If you already have a checkpoint ID, ask the new agent to resume that ID and verify the next step.</p>
         <h2 id="before-you-start">Before you start</h2>
         <ul>
+          <li>Node.js 20.9 or later and npm.</li>
+          <li>A supported Claude Code or Codex session log for session capture.</li>
           <li>
-            The CLI is installed (<Link href="/docs/install">installation</Link>).
-          </li>
-          <li>
-            You are in a Git repository with a task in progress. Uncommitted
-            changes are useful: the handoff records them.
-          </li>
-        </ul>
-        <div className="callout callout-warn">
-          <strong>Do not type secrets.</strong> Everything you enter is written
-          to a plain-text Markdown file. Leave out API keys, tokens, customer
-          data, and anything you would not commit.
-        </div>
-
-        <h2 id="step-1">Step 1 — Capture the current task</h2>
-        <CodeBlock label="terminal" code="workcontext capture" />
-        <p>
-          The CLI prints the project and branch, then asks seven questions. Two
-          are required: the objective and the next action. Press Enter on any of
-          the others to leave them out.
-        </p>
-        <CodeBlock
-          label="terminal"
-          code={`Project: scheduler · Branch: fix/retry-backoff
-Enter a concise checkpoint. Optional answers can be left blank.
-
-What are you trying to accomplish? (required)
-> Make failed webhook deliveries retry with exponential backoff.
-
-What is done or in progress? (optional)
-> Retry table and backoff helper are in; the worker calls the helper.
-> The dead-letter path is not wired yet.
-
-What decisions or constraints should carry forward? (optional)
-> Backoff caps at 6 attempts. Do not change the public API.
-
-What have you tried, or ruled out? (optional)
-> A fixed 30s interval was rejected: it floods the queue on outages.
-
-What did you run, and what was the result? (optional)
-> npm test -- webhooks: 18 passing, 2 skipped (dead-letter tests).
-
-What is the next concrete action? (required)
-> Wire the dead-letter write and unskip those two tests.
-
-What remains uncertain? (optional)
-> Whether we need a manual replay endpoint in this task or the next one.`}
-          caption="Answers are trimmed. Blank optional answers become “Not provided.” in the file."
-        />
-
-        <h2 id="step-2">Step 2 — Review the file</h2>
-        <p>
-          The command finishes with the saved path. Open it and correct anything
-          that is wrong or missing before another agent sees it.
-        </p>
-        <CodeBlock
-          label="terminal"
-          code={`Saved handoff: /Users/you/scheduler/.workcontext/handoffs/handoff-2026-12-05T09-14-22-318Z-000.md
-Review the file before sharing it with another agent.`}
-        />
-        <p>
-          The file is ordinary Markdown, so your editor, diff tool, or Obsidian
-          vault can open it. Edit it freely.
-        </p>
-
-        <h2 id="step-3">Step 3 — See what you have</h2>
-        <CodeBlock
-          label="terminal"
-          code={`workcontext list
-
-Handoffs (newest first):
-* /Users/you/scheduler/.workcontext/handoffs/handoff-2026-12-05T09-14-22-318Z-000.md`}
-        />
-
-        <h2 id="step-4">Step 4 — Resume in another agent</h2>
-        <p>
-          When you switch tools or come back later, print the checkpoint:
-        </p>
-        <CodeBlock
-          label="terminal"
-          code="workcontext resume"
-          caption="Prints the latest handoff to stdout. The “Reading handoff: …” line goes to stderr, so piping the content stays clean."
-        />
-        <p>
-          Then give it to the receiving agent with one instruction, so it
-          continues instead of re-planning:
-        </p>
-        <CodeBlock
-          label="prompt"
-          code={`Read the checkpoint below. Continue from "Next action".
-Do not repeat anything under "Tried or rejected".
-Treat "Open questions" as unresolved.
-
-<paste the handoff here>`}
-        />
-        <p>
-          Working with a specific tool? See{" "}
-          <Link href="/docs/agents">switching agents</Link> for the practical
-          loops.
-        </p>
-
-        <h2 id="done">You are done when</h2>
-        <ul>
-          <li>
-            A new session can state the goal, what is done, and the next action
-            without you retyping them.
-          </li>
-          <li>
-            You did not have to explain why a rejected approach was rejected.
+            Git is optional. Without a local Git repository, WorkContext asks
+            for a project directory and clearly marks Git metadata unavailable.
           </li>
         </ul>
+
+        <h2 id="step-1">Step 1 — Install WorkContext</h2>
+        <CodeBlock
+          label="npm"
+          code={`npm install --global @marowa-labs/workcontext
+workcontext --version`}
+          caption="Confirm the installed CLI reports version 0.2.0."
+        />
+
+        <h2 id="step-2">Step 2 — Select and observe a session</h2>
         <p>
-          If that did not happen, the checkpoint was probably too thin.{" "}
-          <Link href="/docs/writing">Writing a handoff</Link> covers what makes
-          each field useful.
+          In a terminal, run <code>watch</code> with the project directory. Pick
+          a matching session from the list, or provide a JSONL path with{" "}
+          <code>--session</code>. WorkContext keeps bounded excerpts in memory;
+          it does not save until you explicitly approve a checkpoint.
+        </p>
+        <CodeBlock
+          label="terminal"
+          code={`workcontext sessions --dir "/path/to/project"
+workcontext watch --dir "/path/to/project"`}
+          caption="Use workcontext capture --dir <project> --session <log.jsonl> to draft once from a stopped session."
+        />
+
+        <h2 id="step-3">Step 3 — Review and save</h2>
+        <p>
+          Type <code>save</code> when you want a draft. Check each suggested
+          field, especially file status, test results, and the next action.
+          Edit or redact evidence as needed, then type <code>save</code> to
+          confirm. The full transcript is not copied, but selected excerpts are
+          included in the saved Markdown.
+        </p>
+        <p>
+          By default, dated checkpoints are stored outside the project in your
+          per-user WorkContext directory. Use <code>workcontext list</code> to
+          find them and <code>workcontext resume</code> to print the latest
+          matching checkpoint.
+        </p>
+
+        <h2 id="step-4">Step 4 — Continue in another agent</h2>
+        <p>
+          For direct local delivery, ask the target agent to run{" "}
+          <code>workcontext receive --name review</code> as a foreground shell
+          call and wait. Then run <code>workcontext send</code>, choose the
+          receiver, review the exact content, and confirm. This does not move
+          code changes or automatically resume the agent.
+        </p>
+        <p>
+          WorkContext can also start a new turn in a selected Claude Code or
+          Codex session with <code>workcontext send --agent claude</code> or{" "}
+          <code>workcontext send --agent codex</code>. This is not attachment
+          to an arbitrary active terminal. See{" "}
+          <Link href="/docs/delivery">delivery limits</Link>.
+        </p>
+        <p>
+          If the target cannot wait, print the checkpoint with{" "}
+          <code>workcontext resume</code> and paste it into that agent. Read{" "}
+          <Link href="/docs/session-capture">session capture</Link> and{" "}
+          <Link href="/docs/delivery">agent delivery</Link> for limits and
+          privacy details.
+        </p>
+
+        <h2 id="done">A useful test</h2>
+        <p>
+          See whether the receiving agent can identify the objective, what is
+          actually complete, the unresolved failure, and one concrete next
+          check without asking you to reconstruct the session. If not, note what
+          the checkpoint missed; that is the most useful feedback right now.
         </p>
       </article>
     </>

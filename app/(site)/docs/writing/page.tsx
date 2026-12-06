@@ -66,7 +66,7 @@ export default function WritingPage() {
         <h2 id="state">Current state: separate done from in-progress</h2>
         <p>
           Say what exists now and what is only half-wired. This is where most
-          handoffs become useless, because they blurise the difference between
+          handoffs become useless, because they blur the difference between
           “written” and “working”.
         </p>
         <CodeBlock
@@ -175,8 +175,10 @@ The queue's visibility timeout is still unconfigured — does staging differ?`}
         <h2 id="anti-patterns">Anti-patterns</h2>
         <ul>
           <li>
-            <strong>Pasting the transcript.</strong> A chat log is noise; the
-            checkpoint is the summary you would give a colleague.
+            <strong>Saving too much evidence.</strong> The checkpoint can
+            contain selected transcript excerpts. Keep only the messages and
+            tool results that explain the task state; do not attach the entire
+            transcript.
           </li>
           <li>
             <strong>Writing a diary.</strong> “Then I tried X, then Y, then Z”
@@ -187,8 +189,10 @@ The queue's visibility timeout is still unconfigured — does staging differ?`}
             trust it and skip the check.
           </li>
           <li>
-            <strong>Leaving secrets.</strong> The file is plain text and may end
-            up in Git.
+            <strong>Leaving secrets.</strong> The file is plain text. Review
+            and redact it before saving or sending. WorkContext warns on
+            some common secret patterns, but the scan is incomplete and does
+            not redact.
           </li>
         </ul>
 

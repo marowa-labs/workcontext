@@ -18,22 +18,26 @@ export default function DocsOverview() {
       <header className="docs-header">
         <p className="eyebrow">
           <span className="accent-square" aria-hidden="true" />
-          DOCUMENTATION · v0.1.0
+          DOCUMENTATION · CLI 0.2.0
         </p>
         <h1>Carry the state of the work.</h1>
         <p className="docs-lede">
-          WorkContext is a small command-line tool that writes a portable,
-          human-reviewed checkpoint for a coding task. You capture it before a
-          session ends, and the next session or agent reads it instead of
-          starting from nothing.
+          WorkContext can draft a portable checkpoint from a selected coding
+          session or structured notes. Review it, save it in your user data
+          directory, then resume manually or deliver it to a local waiting
+          receiver or start a new turn in a selected Claude Code or Codex
+          session.
         </p>
       </header>
 
       <article className="prose">
         <div className="callout">
-          <strong>Status: experimental.</strong> Version 0.1.0 is a prototype
-          for hands-on testing. It does not capture agent conversations, call a
-          model, or send anything over the network.
+          <strong>Status: experimental CLI release.</strong> WorkContext
+          supports opt-in Claude Code and Codex session excerpts, project-aware
+          storage, reviewed local delivery, and native resumption of selected
+          persistent Claude Code or Codex sessions. WorkContext itself does not
+          call a model or upload data to a WorkContext service; a native resumed
+          agent may use its configured model and tools.
         </div>
 
         <h2 id="the-problem">The problem it is aimed at</h2>
@@ -51,47 +55,55 @@ export default function DocsOverview() {
           decided, what failed, and what happens next?
         </p>
 
-        <h2 id="what-it-does">What the prototype does today</h2>
+        <h2 id="what-it-does">What the CLI does today</h2>
         <ul>
           <li>
-            Asks seven short questions about the task and accepts optional
-            answers.
+            Observes a user-selected Claude Code or Codex transcript on request
+            and drafts a checkpoint from recent public messages and tool
+            events. The entire transcript is not copied into the handoff.
           </li>
           <li>
-            Reads the current Git branch, repository name, and changed-path
-            status. Git may inspect working files to compute status; their
-            contents are not written into the handoff.
+            Supports structured notes, per-file progress, and an explicitly
+            selected Git diff. Git is optional; a new project can be captured
+            without initializing a repository.
           </li>
           <li>
-            Writes a plain Markdown file to{" "}
-            <code>.workcontext/handoffs/</code> inside the repository, or to a
-            path you choose.
+            Stores dated checkpoints outside the project in a per-user data
+            directory, or at an explicit output path.
           </li>
           <li>
-            Prints a saved handoff to stdout so you can review it and hand it to
-            another tool.
+            Checks for detectable workspace changes on resume and can deliver a
+            reviewed checkpoint to a local agent waiting on{" "}
+            <code>workcontext receive</code>.
           </li>
-          <li>Never overwrites an existing file.</li>
+          <li>
+            Can start a new turn in a selected persistent Claude Code or Codex
+            session after review; it does not attach to an arbitrary active
+            terminal.
+          </li>
+          <li>Never overwrites an existing checkpoint.</li>
         </ul>
 
         <h2 id="what-it-is-not">What it deliberately is not</h2>
         <ul>
           <li>
-            <strong>Not an agent integration.</strong> It does not detect,
-            launch, or hook into Claude Code, Codex, OpenCode, or any other
-            tool.
+            <strong>Not a universal agent integration.</strong> Session reading
+            is limited to selected Claude Code and Codex logs. Other agents
+            require manual notes or a Markdown handoff.
           </li>
           <li>
-            <strong>Not automatic memory.</strong> You decide what is captured
-            and you review it before it is used.
+            <strong>Not a transcript archive or reliable AI summary.</strong>{" "}
+            Observation is opt-in and temporary; suggestions are heuristic and
+            must be reviewed. Saved checkpoints may include selected excerpts.
           </li>
           <li>
             <strong>Not a knowledge base.</strong> It is a checkpoint for one
             active task, not a company wiki or a second brain.
           </li>
           <li>
-            <strong>Not a model feature.</strong> No prompt is sent anywhere. It
-            is Markdown in, Markdown out.
+            <strong>Not arbitrary live-session attachment.</strong> Native send
+            resumes only a selected persistent Claude Code or Codex session;
+            local receiver delivery requires the target to wait on a command.
           </li>
         </ul>
 
@@ -119,9 +131,9 @@ export default function DocsOverview() {
         <h2 id="next">Where to start</h2>
         <p>
           If you just want to try it, go to the{" "}
-          <Link href="/docs/quickstart">quickstart</Link>. If you want to
-          understand what ends up in the file first, read{" "}
-          <Link href="/docs/handoff">the handoff file</Link>.
+          <Link href="/docs/quickstart">quickstart</Link>. To understand what is
+          read and retained, start with{" "}
+          <Link href="/docs/privacy">privacy and data</Link>.
         </p>
       </article>
     </>

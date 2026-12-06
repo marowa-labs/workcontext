@@ -8,6 +8,15 @@ import { test } from "node:test";
 import type { GitContext } from "./git-context.js";
 import { formatHandoff, readLatestHandoff, saveHandoff } from "./handoff.js";
 
+let testStore: string;
+test.before(async () => {
+  testStore = await mkdtemp(join(tmpdir(), "wc-test-store-"));
+  process.env.WORKCONTEXT_HOME = testStore;
+});
+test.after(async () => {
+  await rm(testStore, { recursive: true, force: true });
+});
+
 const gitContext: GitContext = {
   repositoryRoot: "C:\\workcontext",
   projectName: "workcontext",
@@ -88,7 +97,7 @@ test("captures and resumes a handoff from a Git repository", async (t) => {
   execFileSync("git", ["init", "--quiet"], { cwd: repositoryRoot });
 
   const cliEntry = join(dirname(fileURLToPath(import.meta.url)), "index.js");
-  const capture = spawnSync(process.execPath, [cliEntry, "capture"], {
+  const capture = spawnSync(process.execPath, [cliEntry, "capture", "--yes"], {
     cwd: repositoryRoot,
     encoding: "utf8",
     input: [
@@ -114,7 +123,7 @@ test("captures and resumes a handoff from a Git repository", async (t) => {
   assert.match(resume.stdout, /Add a Markdown preview/);
   assert.match(resume.stdout, /npm test passed/);
   assert.match(resume.stderr, /Reading handoff:/);
-  assert.match(resume.stderr, /\.workcontext[\\/]+handoffs[\\/]+handoff-/);
+  assert.match(resume.stderr, /Reading handoff: handoff-/);
 });
 
 test("fails explicitly when capture input ends before required answers", async (t) => {
@@ -123,12 +132,15 @@ test("fails explicitly when capture input ends before required answers", async (
   execFileSync("git", ["init", "--quiet"], { cwd: repositoryRoot });
 
   const cliEntry = join(dirname(fileURLToPath(import.meta.url)), "index.js");
-  const result = spawnSync(process.execPath, [cliEntry, "capture"], {
+  const result = spawnSync(process.execPath, [cliEntry, "capture", "--yes"], {
     cwd: repositoryRoot,
     encoding: "utf8",
     input: "Add a Markdown preview\n",
   });
 
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /Input closed before the handoff questions were complete/);
+  assert.match(
+    result.stderr,
+    /Input closed before the handoff questions were complete/,
+  );
 });

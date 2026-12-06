@@ -1,8 +1,8 @@
 class Workcontext < Formula
   desc "Local, human-reviewed coding task handoffs"
   homepage "https://workcontext.me"
-  url "https://registry.npmjs.org/@marowa-labs/workcontext/-/workcontext-0.1.0.tgz"
-  sha256 "7c65ad18b6b697837925e73f92ba610c9b6b119ef6b0fb554e68c313a3e61ce8"
+  url "https://registry.npmjs.org/@marowa-labs/workcontext/-/workcontext-0.2.0.tgz"
+  sha256 "7a1c6397cf97e70a067a89c927647d17fafbcb8d7122378fa105373da100b760"
   license "MIT"
 
   depends_on "node"

@@ -131,8 +131,8 @@ export default function HomePage() {
             </div>
             <div className="hero-facts" aria-label="Project facts">
               <span>Free &amp; open source</span>
-              <span>Local-first</span>
-              <span>No agent conversations captured</span>
+              <span>Review before saving</span>
+              <span>Session access is opt-in</span>
             </div>
           </div>
 
@@ -236,22 +236,15 @@ export default function HomePage() {
           <div className="getting-started-copy" data-reveal>
             <p className="eyebrow">GETTING STARTED</p>
             <h2 id="install-title">
-              Try the early
+              Try the
               <br />
-              <span>CLI prototype.</span>
+              <span>WorkContext CLI.</span>
             </h2>
             <p>
-              Create a local Markdown handoff from notes you enter and Git
-              metadata. The prototype does not read agent sessions or integrate
-              directly with Codex, Claude Code, or OpenCode.
+              The published CLI can draft from a selected Claude Code or Codex
+              session, review excerpts, and deliver a checkpoint to a local
+              waiting receiver or resume a selected persistent session.
             </p>
-            <div className="status-note">
-              <span className="status-note-mark" aria-hidden="true">
-                !
-              </span>
-              Version 0.1.0 is an experimental prototype for hands-on testing,
-              not a production tool.
-            </div>
             <Link className="button button-primary" href="/docs/install">
               Installation guide
               <ArrowIcon />
@@ -263,7 +256,7 @@ export default function HomePage() {
                 &gt;_
               </span>
               <span>INSTALL THE CLI</span>
-              <span className="install-release-badge">v0.1.0</span>
+              <span className="install-release-badge">v0.2.0</span>
             </div>
             <div className="install-method-list">
               {installOptions.map((option) => (
@@ -279,9 +272,9 @@ export default function HomePage() {
               ))}
             </div>
             <p>
-              Requires Node.js 20.9 or later and Git. See the{" "}
+              Requires Node.js 20.9 or later. Git is optional. See the{" "}
               <Link href="/docs/install">installation guide</Link> for the
-              source-checkout path and platform notes.
+              version difference and setup.
             </p>
           </div>
         </section>
@@ -296,10 +289,10 @@ export default function HomePage() {
             <p className="eyebrow">PRIVACY, BY DEFAULT</p>
             <h2 id="privacy-title">Local-first is a direction, not a claim.</h2>
             <p>
-              The CLI stores the notes you enter and Git branch/status metadata
-              locally. Git may inspect working files to calculate status, but
-              their contents are not included in the handoff. No agent
-              conversations are captured and no data is sent over the network.
+              The source build reads only a session log you explicitly select.
+              It keeps bounded excerpts in memory until you save; saved
+              checkpoints may include those excerpts. There is no model call or
+              cloud upload. Local delivery uses a loopback connection.
             </p>
             <span className="card-footnote">
               No project content is submitted through this page.

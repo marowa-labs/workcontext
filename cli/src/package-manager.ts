@@ -48,7 +48,7 @@ const commands: Record<
   brew: {
     update: {
       executable: "brew",
-      args: ["install", homebrewFormulaUrl],
+      args: ["reinstall", homebrewFormulaUrl],
     },
     uninstall: {
       executable: "brew",

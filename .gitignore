@@ -8,6 +8,9 @@ frontend/.env
 backend/.env
 docs/
 
+# Legacy local checkpoints
+.workcontext/handoffs/
+
 # Dependencies
 node_modules/
 

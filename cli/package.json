@@ -1,6 +1,6 @@
 {
   "name": "@marowa-labs/workcontext",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Create and resume local, human-reviewed coding task handoffs.",
   "license": "MIT",
   "repository": {
@@ -23,6 +23,14 @@
     "dist/package-manager.js",
     "dist/agent-detection.js",
     "dist/welcome.js",
+    "dist/storage.js",
+    "dist/observation.js",
+    "dist/workflow.js",
+    "dist/sessions.js",
+    "dist/prompt.js",
+    "dist/delivery.js",
+    "dist/agent-delivery.js",
+    "dist/secret-scan.js",
     "README.md"
   ],
   "engines": {
@@ -33,7 +41,7 @@
   },
   "scripts": {
     "build": "tsc --project tsconfig.json",
-    "test": "npm run build && node --test dist/handoff.test.js dist/package-manager.test.js dist/agent-detection.test.js dist/welcome.test.js",
+    "test": "npm run build && node --test dist/handoff.test.js dist/package-manager.test.js dist/agent-detection.test.js dist/welcome.test.js dist/workflow.test.js dist/agent-delivery.test.js dist/secret-scan.test.js",
     "prepublishOnly": "npm test",
     "prepack": "npm run build"
   },

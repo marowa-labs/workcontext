@@ -28,13 +28,14 @@ const phases = [
   },
   {
     number: "02",
-    status: "AVAILABLE TO TEST",
-    title: "Test the local handoff prototype",
-    body: "The CLI prompts for a goal, current state, decisions, attempts, validation, next action, and open questions. It records Git branch and changed-path metadata, then saves a Markdown handoff under .workcontext/handoffs/.",
+    status: "AVAILABLE",
+    title: "Test the session handoff workflow",
+    body: "The CLI can draft from selected Claude Code or Codex logs, save reviewed checkpoints outside the project, deliver to a local waiting receiver, or start a new turn in a selected persistent agent session.",
     bullets: [
-      "Seven prompts, two required",
-      "Git branch and changed-path snapshot",
-      "Plain Markdown output, never overwritten",
+      "Opt-in, bounded session excerpts and explicit save review",
+      "Per-user dated storage; Git is optional",
+      "Local send/receive requires a cooperating waiting agent",
+      "Windows live Codex and Claude test-provider checks exist; hosted Claude, macOS, and repeat-use value remain unverified",
     ],
   },
   {

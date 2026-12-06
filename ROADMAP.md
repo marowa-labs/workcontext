@@ -1,44 +1,91 @@
 # WorkContext Roadmap
 
-This roadmap is a set of hypotheses, not a promise of features or dates. The
-project is free and open source. An experimental local CLI prototype is
-available for testing as `@marowa-labs/workcontext@0.1.0`. The earlier
+This roadmap is a set of hypotheses, not a promise of features or dates.
+WorkContext is free and open source. The current published package is
+`@marowa-labs/workcontext@0.2.0`. The earlier
 `@marowa-labs/workcontext-cli@0.1.0` package remains available under its
-original name. The CLI is not a native agent integration.
+original name.
 
-## 1. Validate the problem
+## Current CLI release
 
-- Talk with developers who recently restarted or handed off an AI-assisted
-  coding task.
-- Understand their actual notes, prompts, and current workarounds.
-- Test whether a concise checkpoint saves time and is trusted enough to use.
+The CLI supports:
 
-## 2. Test the local handoff prototype
+- Per-user, OS-specific checkpoint storage, task history, and projects that
+  have not been initialized with Git.
+- Manual and named-JSON capture, recoverable drafts, review before saving,
+  optional bounded diffs for a tracked path, and resume with workspace-drift
+  warnings.
+- Opt-in observation of one selected Claude Code or Codex JSONL transcript.
+  Up to 40 recent excerpts are held in memory; the full transcript is not
+  copied. The user must ask to draft and then review and save a checkpoint.
+- Local delivery to a receiver that the target session starts as a foreground
+  shell call. A receipt confirms delivery, not that the receiving model read
+  or acted on it.
+- Native send can start a new turn in a selected persistent Claude Code session
+  or Codex CLI thread after review. It is not attachment to an arbitrary live
+  terminal or foreground process.
 
-- The CLI prompts for a goal, current state, decisions, attempts, validation,
-  next action, and open questions.
-- It records Git branch and changed-path metadata, then saves a Markdown
-  handoff under `.workcontext/handoffs/`.
-- A developer can print the latest handoff and pass it to another agent.
+See the [CLI guide](cli/README.md) for commands and release details.
 
-The prototype does not capture agent sessions or include source-file contents
-in handoffs. Git may inspect working files to calculate status; the CLI sends
-no runtime data over the network. Validate whether developers trust and reuse
-the handoff before adding automatic capture or native integrations.
+## Known limits to validate
 
-## 3. Test repeat use
+- Transcript parsing supports selected Claude Code and Codex JSONL formats.
+  Extraction is heuristic; events not present in the chosen log, unsaved
+  editor buffers, and model-private reasoning are unavailable.
+- A saved checkpoint is not itself a restored agent session. Local receiver
+  delivery and native resume are separate paths; any receiving or resumed
+  agent must inspect the current project and validate claims.
+- A Windows acceptance check verified delivery to a live Codex thread; a
+  Claude client check used a local test provider. Hosted Claude continuation,
+  native macOS execution, and whether the workflow improves real handoff
+  outcomes remain unverified.
+- Direct delivery requires a waiting receiver in the same project and local
+  OS user environment. It does not attach to an arbitrary active agent, move
+  source edits, or work between machines.
+- Excerpts, diffs, paths, and notes may contain secrets. A heuristic scanner
+  warns about some common patterns but does not redact; review and redaction
+  remain the user's responsibility.
+- The CLI has been tested on Windows and Ubuntu WSL. Native macOS execution
+  and whether direct delivery improves live agent handoffs remain unverified.
 
-- Observe real handoffs between sessions or coding agents.
-- Measure corrections, missed critical context, time to resume, and whether
-  people use the workflow again without prompting.
-- Keep or change the workflow based on observed behavior.
+## 1. Validate the problem and usefulness
 
-## 4. Consider extensions only after evidence
+The central question is whether WorkContext helps someone switch agents or
+resume interrupted coding faster and with fewer repeated explanations than a
+manual note, Obsidian, or the agent's built-in history.
 
-Possible future directions include agent-specific entry points, editor
-support, optional sync, and shared team context. None is committed. Broader
-connectors, automatic capture, and team features need separate validation and
-clear privacy and permission designs.
+- Test the workflow on real, varied coding tasks and compare it with a manual
+  progress-note baseline.
+- Measure time to first correct action, repeated questions, incorrect
+  assumptions, corrections, missed work, and repeat usage.
+- Ask whether the generated evidence is useful and trustworthy, not merely
+  whether the checkpoint was saved or delivered.
+- Test new projects, clean trees, interrupted sessions, failed commands, and
+  partial file work.
+
+Do not treat synthetic transcript tests or successful local delivery as proof
+that a second agent can reliably continue a real task.
+
+## 2. Improve based on observed failures
+
+Prioritize fixes that address repeated user failures. In particular:
+
+- Verify transcript parsing against representative real-world log variations
+  while preserving opt-in selection and bounded, temporary observation.
+- Make uncertain or inferred fields visible and avoid presenting them as
+  verified facts.
+- Improve recovery when capture is interrupted and make it easy to inspect
+  and redact sensitive excerpts before persistence or delivery.
+- Test the receiving agent's first action and fallback paths when no receiver
+  is available or delivery is not appropriate.
+- Validate the current storage and delivery behavior on native macOS.
+
+## 3. Consider extensions only after evidence
+
+Agent-specific entry points, editor support, optional sync, and shared team
+context are possibilities, not commitments. Broader connectors, automatic
+capture, analytics, hosted services, and team features require separate
+validation and clear privacy and permission designs.
 
 ## Not planned for the first experiment
 

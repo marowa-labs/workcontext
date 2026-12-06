@@ -14,6 +14,36 @@ export const metadata: Metadata = {
 
 const releases = [
   {
+    version: "0.2.0",
+    date: "December 2026",
+    name: "Resume interrupted work",
+    summary:
+      "A local CLI for drafting, reviewing, storing, and delivering coding-task checkpoints across sessions and agents.",
+    changes: [
+      {
+        kind: "Added",
+        items: [
+          "Optional in-memory observation of a selected Claude Code or Codex transcript",
+          "Per-user checkpoint storage, project selection, and support for projects without Git",
+          "Task history, named JSON input, file progress, and workspace checks on resume",
+          "Reviewed delivery to a local agent waiting on the receive command",
+          "Reviewed native resume to a selected persistent Claude Code session or Codex CLI thread",
+          "Warning-only pattern scan for some common secret formats",
+          "Global update and uninstall commands for supported npm, Bun, and Homebrew installs",
+        ],
+      },
+      {
+        kind: "Limits",
+        items: [
+          "Transcript suggestions are heuristic and require review; WorkContext itself does not call a model",
+          "Local receiver delivery requires a cooperating receiver; native resume starts a new turn and is not arbitrary live-terminal attachment",
+          "Secret warnings are incomplete and do not redact; review all checkpoint content",
+          "Hosted Claude continuation, native macOS behavior, and whether live handoffs save time remain unverified",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.1.0",
     date: "December 2026",
     name: "First public prototype",
