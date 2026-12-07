@@ -484,6 +484,89 @@ test("redact secrets keeps evidence but masks matches everywhere, including draf
   assert.ok(!(await readFile(draft, "utf8")).includes(stripe));
 });
 
+
+test("edit after masking still redacts secrets in every section", async (t) => {
+  const f = await fixture(t);
+  const transcript = join(f.dir, "secrets.jsonl");
+  const stripe = ["sk", "live", "FAKEFAKEFAKEFAKEFAKE1234"].join("_");
+  await writeFile(
+    transcript,
+    claude("user", `Deploy the API and rotate ${stripe}`) +
+      claude("assistant", "Next: update deploy.sh and run npm test."),
+  );
+  const args = ["watch", "--session", transcript];
+  f.ok(
+    args,
+    [
+      "save",
+      "redact",
+      "secrets",
+      "edit",
+      "objective",
+      `Rotate ${stripe} in deploy.sh, then run npm test`,
+      "save",
+      "stop",
+    ].join("\n") + "\n",
+  );
+  const saved = f.ok(["resume"]);
+  assert.ok(!saved.includes(stripe));
+  assert.match(
+    saved,
+    /Rotate \[redacted Stripe-style key\] in deploy.sh, then run npm test/,
+  );
+  assert.match(
+    saved,
+    /User: Deploy the API and rotate \[redacted Stripe-style key\]/,
+  );
+});
+
+test("redact secrets masks a selected Git diff", async (t) => {
+  const f = await fixture(t);
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: f.root });
+  git("init", "--quiet", "-b", "main");
+  await writeFile(join(f.root, "deploy.env"), "DATABASE_URL=postgres://demo:oldpwvalue12@localhost/app\n");
+  git("add", "deploy.env");
+  git(
+    "-c",
+    "user.name=Test",
+    "-c",
+    "user.email=test@example.invalid",
+    "commit",
+    "--quiet",
+    "-m",
+    "fixture",
+  );
+  const password = "notarealpw";
+  await writeFile(
+    join(f.root, "deploy.env"),
+    `DATABASE_URL=postgres://demo:${password}@localhost/app\n`,
+  );
+  const transcript = join(f.dir, "session.jsonl");
+  await writeFile(
+    transcript,
+    claude("user", "Update the deploy database URL") +
+      claude("assistant", "Next: confirm deploy.env and run npm test."),
+  );
+
+  const preview = f.run(
+    ["watch", "--session", transcript, "--diff", "deploy.env"],
+    "save\ncancel\nstop\n",
+  );
+  assert.match(preview.stdout, new RegExp(password));
+
+  f.ok(
+    ["watch", "--session", transcript, "--diff", "deploy.env"],
+    "save\nredact\nsecrets\nsave\nstop\n",
+  );
+  const saved = f.ok(["resume"]);
+  assert.ok(!saved.includes(password));
+  assert.match(saved, /## Selected Git diff/);
+  assert.match(
+    saved,
+    /postgres:\/\/demo:\[redacted connection URL password\]@localhost\/app/,
+  );
+});
+
 test("explicit draft recovery preserves multiline fields without saving a handoff", async (t) => {
   const f = await fixture(t);
   const path = join(f.dir, "source.jsonl");

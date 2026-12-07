@@ -141,3 +141,127 @@ test("scans a long dotted run like a.a.a… quickly", () => {
     /postgres:\/\/demo:\[redacted connection URL password\]@localhost:5432\/app/,
   );
 });
+
+const dollarPassword = ["", "ecr3t-FAKE"].join("$");
+const atPassword = ["p", "ss", "word"].join("@");
+
+test("masks URL passwords that start with $ or contain @, and skips placeholders", () => {
+  const dollar = `postgres://user:${dollarPassword}@host/db`;
+  const embedded = `postgres://user:${atPassword}@host/db`;
+  const both = `postgres://user:${dollarPassword}@mid@host/db`;
+
+  assert.deepEqual(scanPotentialSecrets([dollar, embedded, both].join("\n")), [
+    "connection URL password (line 1)",
+    "connection URL password (line 2)",
+    "connection URL password (line 3)",
+  ]);
+
+  const redacted = redactPotentialSecrets([dollar, embedded, both].join("\n"));
+  for (const value of [dollarPassword, atPassword, "ss@word", "$ecr3t"])
+    assert.ok(!redacted.includes(value), `leaked ${value}`);
+  assert.match(
+    redacted,
+    /postgres:\/\/user:\[redacted connection URL password\]@host\/db/,
+  );
+  assert.match(
+    redacted,
+    /postgres:\/\/user:\[redacted connection URL password\]@host\/db\npostgres:\/\/user:\[redacted connection URL password\]@host\/db$/,
+  );
+  assert.equal(redacted.split("@host/db").length - 1, 3);
+
+  assert.deepEqual(
+    scanPotentialSecrets(
+      "postgres://user:<password>@host\npostgres://user:${DB_PASSWORD}@host\nssh://git@github.com/org/repo",
+    ),
+    [],
+  );
+});
+
+test("masks JSON credential fields and *_SECRET= environment names", () => {
+  const jsonPassword = ["hunter", "2fake"].join("");
+  const content = [
+    `{"password": "${jsonPassword}", "token": "faketoken"}`,
+    `{"passwd": "s3cret1", "api_key": "${fake.credential}", "secret": "s3cret2"}`,
+    `CLIENT_SECRET=${fake.credential}`,
+    `AWS_SECRET_ACCESS_KEY=${fake.credential}`,
+    `SECRET_KEY="${fake.credential}"`,
+  ].join("\n");
+
+  assert.deepEqual(scanPotentialSecrets(content), [
+    "JSON credential (line 1)",
+    "JSON credential (line 2)",
+    "environment secret (line 3)",
+    "environment secret (line 4)",
+    "environment secret (line 5)",
+  ]);
+
+  const redacted = redactPotentialSecrets(content);
+  for (const value of [jsonPassword, "faketoken", "s3cret1", "s3cret2", fake.credential])
+    assert.ok(!redacted.includes(value), `leaked ${value}`);
+  assert.match(redacted, /"password": "\[redacted JSON password\]"/);
+  assert.match(redacted, /"token": "\[redacted JSON token\]"/);
+  assert.match(redacted, /CLIENT_SECRET=\[redacted environment secret\]/);
+  assert.match(redacted, /AWS_SECRET_ACCESS_KEY=\[redacted environment secret\]/);
+  assert.deepEqual(
+    scanPotentialSecrets('{"name": "token", "hint": "password field is optional"}'),
+    [],
+  );
+});
+
+test("masks a final PEM body line shorter than 16 characters", () => {
+  const shortLine = "abcd+/=";
+  const block = [
+    "-----BEGIN OPENSSH PRIVATE KEY-----",
+    "FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE",
+    shortLine,
+    "-----END OPENSSH PRIVATE KEY-----",
+  ].join("\n");
+  assert.deepEqual(scanPotentialSecrets(block), ["private key (line 1)"]);
+  const redacted = redactPotentialSecrets(block);
+  assert.equal(redacted, "[redacted private key]");
+  assert.ok(!redacted.includes(shortLine));
+  assert.ok(!redacted.includes("BEGIN"));
+  assert.ok(!redacted.includes("END"));
+});
+
+function assertScanAndRedactFast(content: string, label: string, limit = 200) {
+  const start = performance.now();
+  const findings = scanPotentialSecrets(content);
+  const redacted = redactPotentialSecrets(content);
+  const elapsed = performance.now() - start;
+  assert.ok(
+    elapsed < limit,
+    `${label}: ${content.length} bytes took ${elapsed.toFixed(1)} ms`,
+  );
+  return { findings, redacted, elapsed };
+}
+
+test("scans long pathological inputs quickly, including a@a@a… runs", () => {
+  const dotted = "a.".repeat(40 * 1024);
+  const atRun = "a@".repeat(40 * 1024);
+  const urlAt = "https://user:" + "a@".repeat(40 * 1024) + "host/db";
+  const envRun = "A_".repeat(40 * 1024);
+  const quotes = '"'.repeat(80 * 1024);
+
+  assert.equal(dotted.length, 80 * 1024);
+  assert.equal(atRun.length, 80 * 1024);
+
+  assert.deepEqual(assertScanAndRedactFast(dotted, "a.a.a…").findings, []);
+  assert.deepEqual(assertScanAndRedactFast(atRun, "a@a@a…").findings, []);
+  assert.deepEqual(assertScanAndRedactFast(envRun, "A_A_A…").findings, []);
+  assert.deepEqual(assertScanAndRedactFast(quotes, "quotes").findings, []);
+
+  const url = assertScanAndRedactFast(urlAt, "https://user:a@a@a…");
+  assert.deepEqual(url.findings, ["connection URL password (line 1)"]);
+  assert.ok(!url.redacted.includes("a@a@"));
+  assert.match(
+    url.redacted,
+    /^https:\/\/user:\[redacted connection URL password\]@host\/db$/,
+  );
+  assert.match(
+    redactPotentialSecrets(
+      `postgres://demo:${fake.urlPassword}@localhost:5432/app`,
+    ),
+    /postgres:\/\/demo:\[redacted connection URL password\]@localhost:5432\/app/,
+  );
+});
