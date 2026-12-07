@@ -32,7 +32,7 @@ export const docsSections: DocsSection[] = [
         title: "Quickstart",
         href: "/docs/quickstart",
         summary:
-          "Build the source CLI, capture an interrupted session, and review a checkpoint.",
+          "Install the CLI, select a real task, and review the checkpoint before saving.",
       },
     ],
   },

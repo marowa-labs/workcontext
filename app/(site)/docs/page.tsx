@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "../../components/Icons";
+import { publishedCliVersion } from "../../lib/cli-version";
 import { docsSections } from "../../lib/docs-nav";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export default function DocsOverview() {
       <header className="docs-header">
         <p className="eyebrow">
           <span className="accent-square" aria-hidden="true" />
-          DOCUMENTATION · CLI 0.2.1
+          DOCUMENTATION · CLI {publishedCliVersion}
         </p>
         <h1>Carry the state of the work.</h1>
         <p className="docs-lede">

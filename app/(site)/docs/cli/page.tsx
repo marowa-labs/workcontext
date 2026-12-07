@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CodeBlock from "../../../components/CodeBlock";
+import { publishedCliVersion } from "../../../lib/cli-version";
 
 export const metadata: Metadata = {
   title: "Command reference",
@@ -15,7 +16,7 @@ export default function CliReferencePage() {
   return (
     <>
       <header className="docs-header">
-        <p className="eyebrow">REFERENCE · CLI 0.2.1</p>
+        <p className="eyebrow">REFERENCE · CLI {publishedCliVersion}</p>
         <h1>Command reference</h1>
         <p className="docs-lede">
           This reference describes the published CLI and its current command

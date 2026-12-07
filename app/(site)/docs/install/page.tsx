@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import CodeBlock from "../../../components/CodeBlock";
+import { publishedCliVersion } from "../../../lib/cli-version";
 
 export const metadata: Metadata = {
   title: "Installation",
@@ -18,7 +19,8 @@ export default function InstallPage() {
         <p className="eyebrow">START HERE · 01</p>
         <h1>Installation</h1>
         <p className="docs-lede">
-          The published package is <code>0.2.1</code>, with session capture,
+          The published package is <code>{publishedCliVersion}</code>, with session capture,
+
           per-user storage, project selection, local delivery, and native
           resumption for selected persistent sessions.
         </p>
@@ -26,7 +28,7 @@ export default function InstallPage() {
 
       <article className="prose">
         <div className="callout callout-warn">
-          <strong>Current release: 0.2.1.</strong> Install with your preferred
+          <strong>Current release: {publishedCliVersion}.</strong> Install with your preferred
           package manager below. Follow “From source” only if you want to build
           the working checkout yourself.
         </div>
@@ -48,27 +50,27 @@ export default function InstallPage() {
         <CodeBlock
           label="npm"
           code="npm install --global @marowa-labs/workcontext"
-          caption="Installs the published 0.2.1 package on macOS, Linux, and Windows."
+          caption={`Installs the published ${publishedCliVersion} package on macOS, Linux, and Windows.`}
         />
 
         <h2 id="bun">Bun</h2>
         <CodeBlock
           label="bun"
           code="bun add --global @marowa-labs/workcontext"
-          caption="Installs the published 0.2.1 package; Node.js 20.9+ is still required."
+          caption={`Installs the published ${publishedCliVersion} package; Node.js 20.9+ is still required.`}
         />
 
         <h2 id="homebrew">Homebrew</h2>
         <CodeBlock
           label="homebrew"
           code="brew install https://raw.githubusercontent.com/marowa-labs/workcontext/main/Formula/workcontext.rb"
-          caption="Installs the published 0.2.1 package on macOS and Linux."
+          caption={`Installs the published ${publishedCliVersion} package on macOS and Linux.`}
         />
 
         <h2 id="shell">Shell installer</h2>
         <p>
           On macOS or Linux, the POSIX shell installer checks for Node.js
-          20.9+ and npm, then installs the published <code>0.2.1</code>{" "}
+          20.9+ and npm, then installs the published <code>{publishedCliVersion}</code>{" "}
           package globally.
         </p>
         <CodeBlock
@@ -79,7 +81,7 @@ export default function InstallPage() {
         <h2 id="windows">Windows</h2>
         <p>
           Install Node.js 20.9+ and run from PowerShell. The script installs
-          the published <code>0.2.1</code> package through npm and does not
+          the published <code>{publishedCliVersion}</code> package through npm and does not
           change your execution policy permanently.
         </p>
         <CodeBlock
@@ -128,7 +130,7 @@ node /path/to/workcontext/cli/dist/index.js capture`}
           label="shell"
           code={`workcontext --version
 workcontext --help`}
-          caption="The published release prints 0.2.1 and includes watch, sessions, receive, send, update, and uninstall. Re-run the welcome anytime with <code>workcontext welcome</code>."
+          caption={`The published release prints ${publishedCliVersion} and includes watch, sessions, receive, send, update, and uninstall.`}
         />
 
         <h2 id="package-names">A note on package names</h2>
@@ -167,7 +169,7 @@ workcontext --help`}
                 <code>Git command failed (rev-parse --show-toplevel)</code>
               </td>
               <td>
-                The published <code>0.2.1</code> command supports projects
+                The published <code>{publishedCliVersion}</code> command supports projects
                 without Git. Use{" "}
                 <code>--dir</code> to select a project folder.
               </td>
