@@ -169,9 +169,8 @@ const questions = [
           status.
         </li>
         <li>
-          A pattern scan catches some common secret formats and warns; it is
-          incomplete and never redacts automatically. Choose{" "}
-          <code>redact</code> at review to mask matches in every section.
+          A warning-only pattern scan catches some common secret formats; it is
+          incomplete and never redacts automatically.
         </li>
       </ul>
     ),

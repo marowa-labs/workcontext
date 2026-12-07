@@ -122,3 +122,22 @@ test("redacts every detected pattern, keeps surrounding text, and is idempotent"
     "Nothing sensitive here.",
   );
 });
+
+test("scans a long dotted run like a.a.a… quickly", () => {
+  const content = "a.".repeat(40 * 1024);
+  assert.equal(content.length, 80 * 1024);
+  const start = performance.now();
+  const findings = scanPotentialSecrets(content);
+  const elapsed = performance.now() - start;
+  assert.deepEqual(findings, []);
+  assert.ok(
+    elapsed < 200,
+    `scan of ${content.length} bytes took ${elapsed.toFixed(1)} ms`,
+  );
+  assert.match(
+    redactPotentialSecrets(
+      `postgres://demo:${fake.urlPassword}@localhost:5432/app`,
+    ),
+    /postgres:\/\/demo:\[redacted connection URL password\]@localhost:5432\/app/,
+  );
+});

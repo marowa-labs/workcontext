@@ -192,8 +192,8 @@ The queue's visibility timeout is still unconfigured — does staging differ?`}
           <li>
             <strong>Leaving secrets.</strong> The file is plain text. Review
             and redact it before saving or sending. WorkContext warns on
-            some common secret patterns, and <code>redact</code> can mask
-            matches, but the patterns are incomplete.
+            some common secret patterns, but the scan is incomplete and does
+            not redact.
           </li>
         </ul>
 

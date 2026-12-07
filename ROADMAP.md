@@ -42,8 +42,8 @@ See the [CLI guide](cli/README.md) for commands and release details.
   OS user environment. It does not attach to an arbitrary active agent, move
   source edits, or work between machines.
 - Excerpts, diffs, paths, and notes may contain secrets. A heuristic scanner
-  warns about some common patterns and can mask them when you choose `redact`;
-  the patterns are incomplete, so review remains the user's responsibility.
+  warns about some common patterns but does not redact; review and redaction
+  remain the user's responsibility.
 - The CLI has been tested on Windows and Ubuntu WSL. Native macOS execution
   and whether direct delivery improves live agent handoffs remain unverified.
 

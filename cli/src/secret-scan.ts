@@ -12,7 +12,7 @@ const detectors: Array<
   ["Stripe-style key", /\b(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{10,}\b/g],
   [
     "connection URL password",
-    /\b([a-z][a-z0-9+.-]*:\/\/[^\s:/@]+:)(?![<$*{[])([^\s/@]+)(?=@)/gi,
+    /\b([a-z][a-z0-9+.-]{0,31}:\/\/[^\s:/@]+:)(?![<$*{[])([^\s/@]+)(?=@)/gi,
     (_match, prefix) => prefix + "[redacted connection URL password]",
   ],
   [
