@@ -20,7 +20,7 @@ import {
   sessionLabel,
 } from "./sessions.js";
 import { dataDirectory, projectKey, writableStore } from "./storage.js";
-import { scanPotentialSecrets } from "./secret-scan.js";
+import { redactPotentialSecrets, scanPotentialSecrets } from "./secret-scan.js";
 import {
   type CodexThread,
   claudeSessionId,
@@ -329,8 +329,25 @@ async function inputNotes(path: string) {
   return parseNotes(JSON.parse(content.replace(/^\uFEFF/, "")));
 }
 
-async function saveDraft(root: string, notes: Notes, prompt: PromptReader) {
-  const content = JSON.stringify(notes, null, 2) + "\n";
+async function saveDraft(
+  root: string,
+  notes: Notes,
+  prompt: PromptReader,
+  maskSecrets = false,
+) {
+  const content =
+    JSON.stringify(
+      maskSecrets
+        ? Object.fromEntries(
+            Object.entries(notes).map(([key, value]) => [
+              key,
+              redactPotentialSecrets(value),
+            ]),
+          )
+        : notes,
+      null,
+      2,
+    ) + "\n";
   console.log(content);
   const secretFindings = scanPotentialSecrets(content);
   if (secretFindings.length)
@@ -404,6 +421,7 @@ async function checkpoint(
   let evidence = observer?.evidence() || "";
   let includeDiff = Boolean(options.diff);
   let includePaths = true;
+  let maskSecrets = false;
   const id = randomUUID();
   const task = options.task || "default";
   for (;;) {
@@ -434,7 +452,7 @@ async function checkpoint(
       (r) => r.meta?.task === task && r.branch === git.branch,
     );
     const now = new Date();
-    const content =
+    const checkpointText =
       formatHandoff(notes, git, now, {
         task,
         id,
@@ -453,6 +471,10 @@ async function checkpoint(
         files: notes.files,
         evidence,
       }) + (diff ? "\n## Selected Git diff\n\n" + diff + "\n" : "");
+    // Masking runs over the whole document so no field, excerpt, or diff keeps a match.
+    const content = maskSecrets
+      ? redactPotentialSecrets(checkpointText)
+      : checkpointText;
     if (!notes.files && !notes.currentState && !evidence) {
       console.error(
         "Missing progress evidence. Identify the investigation target or file before handing off.",
@@ -472,7 +494,7 @@ async function checkpoint(
         )
       ).toLowerCase();
       if (choice === "draft") {
-        if (await saveDraft(root, notes, prompt())) return false;
+        if (await saveDraft(root, notes, prompt(), maskSecrets)) return false;
         continue;
       }
       if (choice === "edit") {
@@ -489,11 +511,15 @@ async function checkpoint(
       }
       if (choice === "redact") {
         const part = await prompt().ask(
-          "Remove paths, diff, all evidence, or evidence lines (e.g. 1,3)?",
+          "Remove paths, diff, all evidence, or evidence lines (e.g. 1,3), or mask secrets?",
         );
         if (part === "paths") includePaths = false;
         else if (part === "diff") includeDiff = false;
-        else if (part === "all evidence") evidence = "";
+        else if (part === "secrets") maskSecrets = true;
+        else if (part === "all evidence") {
+          evidence = "";
+          maskSecrets = true;
+        }
         else {
           const lines = evidence.split("\n");
           lines.forEach((line, i) => console.log(i + 1 + ". " + line));
