@@ -41,7 +41,7 @@ test("color output contains ANSI when color=true", () => {
   assert.ok(out.includes("\x1b[") || out.includes("\u001b["), "should contain ANSI escape");
 });
 
-test("shows the welcome only on the first no-argument launch", async (t) => {
+test("shows the welcome on every no-argument launch", async (t) => {
   const stateRoot = await mkdtemp(join(tmpdir(), "workcontext-welcome-"));
   const binDirectory = join(stateRoot, "bin");
   await mkdir(binDirectory, { recursive: true });
@@ -72,15 +72,14 @@ test("shows the welcome only on the first no-argument launch", async (t) => {
   assert.equal(firstRun.status, 0, firstRun.stderr);
   assert.match(firstRun.stdout, /WORKCONTEXT\s+v/);
   assert.match(firstRun.stdout, /Claude Code \(claude\)/);
-  assert.match(firstRun.stdout, /Usage:/);
 
   const secondRun = spawnSync(process.execPath, [cliEntry], {
     encoding: "utf8",
     env,
   });
   assert.equal(secondRun.status, 0, secondRun.stderr);
-  assert.doesNotMatch(secondRun.stdout, /WORKCONTEXT\s+v/);
-  assert.match(secondRun.stdout, /Usage:/);
+  assert.match(secondRun.stdout, /WORKCONTEXT\s+v/);
+  assert.match(secondRun.stdout, /Claude Code \(claude\)/);
 });
 
 test("welcome command forces display even on second run", async (t) => {

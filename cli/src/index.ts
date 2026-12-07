@@ -123,8 +123,8 @@ async function main(args: string[]): Promise<void> {
 
   if (!command) {
     const interactive = Boolean(stdin.isTTY && stdout.isTTY);
-    const shown = await showFirstRunWelcome(getPackageVersion());
-    if (shown && interactive) {
+    await showWelcome(getPackageVersion());
+    if (interactive) {
       const choice = (await askWelcomeChoice()).trim();
       if (choice === "1") {
         await runWorkflow("capture", []);
@@ -140,7 +140,12 @@ async function main(args: string[]): Promise<void> {
       }
       if (!choice) return;
     }
-    console.log(help);
+    return;
+  }
+
+  if (command === "postinstall") {
+    if (process.env.CI) return;
+    await showWelcome(getPackageVersion(), { markShown: true, plain: true });
     return;
   }
 

@@ -8,7 +8,7 @@ WorkContext is a free, open-source project exploring a focused problem: carrying
 the important state of an AI-assisted coding task between sessions and coding
 agents.
 
-The CLI release (`0.2.1`) can draft a Markdown checkpoint from a
+The CLI release (`0.2.2`) can draft a Markdown checkpoint from a
 selected Claude Code or Codex session, notes, and optional Git evidence. Review
 it, save it outside the worktree, then resume manually or deliver it to a local
 waiting receiver, or start a new turn in a selected Claude Code or Codex
@@ -43,8 +43,8 @@ Install the published CLI with npm or Bun, or build it from `cli/` with
 
 - **Stage:** early testing; the CLI is an experimental prototype.
 - **License:** MIT.
-- **Current published package:** `@marowa-labs/workcontext@0.2.1`.
-- **Previous published release:** `@marowa-labs/workcontext@0.1.0`.
+- **Current published package:** `@marowa-labs/workcontext@0.2.2`.
+- **Previous published release:** `@marowa-labs/workcontext@0.2.1`.
 - **Previous package name:** `@marowa-labs/workcontext-cli@0.1.0` remains available.
 - **Source adapters:** selected Claude Code and Codex JSONL logs, local delivery to a waiting agent, and native resume of selected persistent sessions.
 
@@ -68,7 +68,7 @@ following earlier instructions. The shell installer, Homebrew formula, and
 PowerShell installer target the current package. See the
 [CLI guide](cli/README.md) for prerequisites and source-checkout steps.
 
-The installed public package is version `0.2.1`; Git is optional and new
+The installed public package is version `0.2.2`; Git is optional and new
 project folders are supported.
 
 After installing the published package, run:
@@ -84,6 +84,34 @@ workcontext --version
 The CLI also has `sessions`, `watch`, `receive`, `send`, `update`, and
 `uninstall` commands. Update works for supported global npm, Bun, and Homebrew
 installs; source and linked installs should be managed directly.
+
+## Claude Code plugin (experimental)
+
+The repository includes a small Claude Code plugin with an explicit
+`/workcontext:save` skill. It drafts a checkpoint from the current session,
+shows the WorkContext CLI preview, and saves only after you approve. It does
+not inspect transcript files or install the CLI for you.
+
+Install the WorkContext CLI first. The plugin is opt-in: nothing is captured
+or saved unless you invoke it.
+
+To try the checkout without installing it:
+
+```bash
+claude --plugin-dir .
+```
+
+To keep it installed, register this repository as a one-plugin marketplace and
+install it:
+
+```text
+/plugin marketplace add marowa-labs/workcontext
+/plugin install workcontext@workcontext
+```
+
+In either case the command appears as `/workcontext:save` while the plugin is
+enabled. Review the plugin instructions and the checkpoint preview before
+approving a save.
 
 ## Run the website locally
 

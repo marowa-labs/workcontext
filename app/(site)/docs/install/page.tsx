@@ -20,6 +20,7 @@ export default function InstallPage() {
         <h1>Installation</h1>
         <p className="docs-lede">
           The published package is <code>{publishedCliVersion}</code>, with session capture,
+
           per-user storage, project selection, local delivery, and native
           resumption for selected persistent sessions.
         </p>
@@ -119,6 +120,12 @@ node /path/to/workcontext/cli/dist/index.js capture`}
         />
 
         <h2 id="verify">Verify the install</h2>
+        <p>
+          After <code>npm install --global @marowa-labs/workcontext</code> (or Bun/Homebrew),
+          the welcome screen prints automatically from the <code>postinstall</code>
+          script. It shows the version, detected agent CLIs on your <code>PATH</code>,
+          and a numbered quick-start menu.
+        </p>
         <CodeBlock
           label="shell"
           code={`workcontext --version

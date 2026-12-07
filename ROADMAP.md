@@ -2,7 +2,7 @@
 
 This roadmap is a set of hypotheses, not a promise of features or dates.
 WorkContext is free and open source. The current published package is
-`@marowa-labs/workcontext@0.2.1`. The earlier `@marowa-labs/workcontext-cli@0.1.0`
+`@marowa-labs/workcontext@0.2.2`. The earlier `@marowa-labs/workcontext-cli@0.1.0`
 package remains available under its original name.
 
 ## Current CLI release

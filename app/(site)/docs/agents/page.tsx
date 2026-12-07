@@ -75,7 +75,9 @@ export default function AgentsPage() {
         </p>
         <p>
           See <Link href="/docs/delivery">agent delivery</Link> for the full
-          flow and fallback.
+          flow and fallback. If you are already in Claude Code, the optional{" "}
+          <Link href="/docs/plugin">Claude Code plugin</Link> provides a
+          reviewed <code>/workcontext:save</code> command for this step.
         </p>
 
         <h2 id="manual-fallback">Manual fallback</h2>

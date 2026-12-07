@@ -60,6 +60,12 @@
     </url>
 
     <url>
+        <loc>https://www.workcontext.me/docs/plugin</loc>
+        <priority>0.6</priority>
+        <changefreq>weekly</changefreq>
+    </url>
+
+    <url>
         <loc>https://www.workcontext.me/docs/session-capture</loc>
         <priority>0.6</priority>
         <changefreq>weekly</changefreq>
