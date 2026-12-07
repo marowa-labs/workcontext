@@ -118,11 +118,17 @@ node /path/to/workcontext/cli/dist/index.js capture`}
         />
 
         <h2 id="verify">Verify the install</h2>
+        <p>
+          After <code>npm install --global @marowa-labs/workcontext</code> (or Bun/Homebrew),
+          the welcome screen prints automatically from the <code>postinstall</code>
+          script. It shows the version, detected agent CLIs on your <code>PATH</code>,
+          and a numbered quick-start menu.
+        </p>
         <CodeBlock
           label="shell"
           code={`workcontext --version
 workcontext --help`}
-          caption="The published release prints 0.2.1 and includes watch, sessions, receive, send, update, and uninstall."
+          caption="The published release prints 0.2.1 and includes watch, sessions, receive, send, update, and uninstall. Re-run the welcome anytime with <code>workcontext welcome</code>."
         />
 
         <h2 id="package-names">A note on package names</h2>

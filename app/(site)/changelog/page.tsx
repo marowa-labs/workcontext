@@ -14,6 +14,22 @@ export const metadata: Metadata = {
 
 const releases = [
   {
+    version: "0.2.2",
+    date: "December 2026",
+    name: "Unified install welcome & quick-start menu",
+    summary:
+      "A quality-of-life release featuring immediate welcome upon global install and quick-start menu on every no-argument launch.",
+    changes: [
+      {
+        kind: "Added",
+        items: [
+          "Automatic welcome banner display via postinstall script on global npm/Bun/Homebrew installs",
+          "Always-available welcome screen and quick-start menu when launching `workcontext` without arguments",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.2.1",
     date: "December 2026",
     name: "Fix project identity across symlinks",

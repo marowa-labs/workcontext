@@ -1,6 +1,6 @@
 # WorkContext CLI
 
-Use a reviewed checkpoint to continue a coding task in another agent. These commands describe the published CLI version `0.2.1`. Use `workcontext --version` to check which CLI you are running.
+Use a reviewed checkpoint to continue a coding task in another agent. These commands describe the published CLI version `0.2.2`. Use `workcontext --version` to check which CLI you are running.
 
 ## Ask your coding agent
 
@@ -104,7 +104,7 @@ All install methods require Node.js 20.9 or later. The shell and PowerShell
 installers use npm. Git is optional; projects without a Git repository are
 supported.
 
-The current published package is `@marowa-labs/workcontext@0.2.1`. Install it
+The current published package is `@marowa-labs/workcontext@0.2.2`. Install it
 with npm or Bun:
 
 ```bash
@@ -151,13 +151,21 @@ confirmation. Use `workcontext uninstall --yes` (or `-y`) only when you want
 to confirm non-interactively. Source checkouts, linked installs, and custom
 package manager locations must be managed directly with that package manager.
 
-These commands and the first-run welcome are included in version `0.2.1`.
+These commands and the first-run welcome are included in version `0.2.2`.
 
-On the first no-argument launch, WorkContext shows a short welcome with the
-installed version and the coding-agent command names it found on `PATH`. It
-does not connect to them. Replay the screen any time with
-`workcontext welcome`, or use `workcontext welcome --plain` for a version
-without the logo (useful for docs and screenshots).
+**Install-time welcome.** When you install globally (`npm install --global
+@marowa-labs/workcontext`, Bun, Homebrew, or the shell installer), the
+`postinstall` script prints the welcome screen immediately so you see the
+version, detected agent CLIs, and the quick-start menu without running a
+separate command. In CI or non-interactive environments the welcome is
+suppressed automatically.
+
+**First-run welcome.** If you ever run the CLI without arguments and the
+welcome has not been shown yet (e.g., after a source checkout or linked
+install), it prints automatically. It shows the installed version and the
+coding-agent command names found on `PATH` (it does not connect to them).
+Replay the screen any time with `workcontext welcome`, or use
+`workcontext welcome --plain` for a version without the logo.
 
 ## Try it from a source checkout
 
