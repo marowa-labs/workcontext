@@ -3,6 +3,7 @@ import Link from "next/link";
 import HandoffStage from "../components/HandoffStage";
 import ScrollMotion from "../components/ScrollMotion";
 import { ArrowIcon } from "../components/Icons";
+import { publishedCliVersion } from "../lib/cli-version";
 
 const repositoryUrl = "https://github.com/marowa-labs/workcontext";
 
@@ -264,7 +265,7 @@ export default function HomePage() {
                 &gt;_
               </span>
               <span>INSTALL THE CLI</span>
-              <span className="install-release-badge">v0.2.1</span>
+              <span className="install-release-badge">v{publishedCliVersion}</span>
             </div>
             <div className="install-method-list">
               {installOptions.map((option) => (
