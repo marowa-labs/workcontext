@@ -1,0 +1,8 @@
+{
+  "name": "workcontext",
+  "version": "0.2.1",
+  "description": "Create a reviewed WorkContext checkpoint from your current coding session.",
+  "author": {
+    "name": "WorkContext"
+  }
+}

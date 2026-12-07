@@ -15,7 +15,7 @@ export default function CliReferencePage() {
   return (
     <>
       <header className="docs-header">
-        <p className="eyebrow">REFERENCE · CLI 0.2.0</p>
+        <p className="eyebrow">REFERENCE · CLI 0.2.1</p>
         <h1>Command reference</h1>
         <p className="docs-lede">
           This reference describes the published CLI and its current command

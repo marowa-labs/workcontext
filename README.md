@@ -85,6 +85,34 @@ The CLI also has `sessions`, `watch`, `receive`, `send`, `update`, and
 `uninstall` commands. Update works for supported global npm, Bun, and Homebrew
 installs; source and linked installs should be managed directly.
 
+## Claude Code plugin (experimental)
+
+The repository includes a small Claude Code plugin with an explicit
+`/workcontext:save` skill. It drafts a checkpoint from the current session,
+shows the WorkContext CLI preview, and saves only after you approve. It does
+not inspect transcript files or install the CLI for you.
+
+Install the WorkContext CLI first. The plugin is opt-in: nothing is captured
+or saved unless you invoke it.
+
+To try the checkout without installing it:
+
+```bash
+claude --plugin-dir .
+```
+
+To keep it installed, register this repository as a one-plugin marketplace and
+install it:
+
+```text
+/plugin marketplace add marowa-labs/workcontext
+/plugin install workcontext@workcontext
+```
+
+In either case the command appears as `/workcontext:save` while the plugin is
+enabled. Review the plugin instructions and the checkpoint preview before
+approving a save.
+
 ## Run the website locally
 
 Requirements: Node.js 20.9 or later and npm.

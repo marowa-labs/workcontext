@@ -18,7 +18,7 @@ export default function DocsOverview() {
       <header className="docs-header">
         <p className="eyebrow">
           <span className="accent-square" aria-hidden="true" />
-          DOCUMENTATION · CLI 0.2.0
+          DOCUMENTATION · CLI 0.2.1
         </p>
         <h1>Carry the state of the work.</h1>
         <p className="docs-lede">

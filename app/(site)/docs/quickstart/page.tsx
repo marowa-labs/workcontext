@@ -15,7 +15,7 @@ export default function QuickstartPage() {
   return (
     <>
       <header className="docs-header">
-        <p className="eyebrow">START HERE · CLI 0.2.0</p>
+        <p className="eyebrow">START HERE · CLI 0.2.1</p>
         <h1>Quickstart</h1>
         <p className="docs-lede">
           Install the CLI, select a real task, and inspect what WorkContext
@@ -44,7 +44,7 @@ export default function QuickstartPage() {
           label="npm"
           code={`npm install --global @marowa-labs/workcontext
 workcontext --version`}
-          caption="Confirm the installed CLI reports version 0.2.0."
+          caption="Confirm the installed CLI reports version 0.2.1."
         />
 
         <h2 id="step-2">Step 2 — Select and observe a session</h2>

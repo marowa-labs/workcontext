@@ -1,0 +1,15 @@
+{
+  "name": "workcontext",
+  "owner": {
+    "name": "Marowa Labs"
+  },
+  "description": "Opt-in Claude Code plugin for reviewed WorkContext checkpoints.",
+  "plugins": [
+    {
+      "name": "workcontext",
+      "source": "./",
+      "description": "Draft, preview, and save a WorkContext checkpoint from the current session with an explicit approval step.",
+      "category": "workflow"
+    }
+  ]
+}

@@ -77,6 +77,12 @@ export const docsSections: DocsSection[] = [
           "Continue with another agent using a file, pasted checkpoint, or local receiver.",
       },
       {
+        title: "Claude Code plugin",
+        href: "/docs/plugin",
+        summary:
+          "Draft and save a reviewed checkpoint from a Claude Code session with an explicit approval step.",
+      },
+      {
         title: "Writing a handoff",
         href: "/docs/writing",
         summary:
