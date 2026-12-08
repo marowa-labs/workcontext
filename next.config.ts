@@ -1,54 +1,11 @@
 import type { NextConfig } from "next";
 
-// The docs and homepage are static. Next.js injects inline bootstrap scripts,
-// and the homepage scene sets style attributes through Framer Motion. A nonce
-// policy would force every page to render dynamically, so inline sources stay
-// allowed and every other origin, frame, and plugin is blocked.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "worker-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "frame-src 'none'",
-].join("; ");
-
-const securityHeaders = [
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  {
-    key: "Permissions-Policy",
-    value: [
-      "camera=()",
-      "microphone=()",
-      "geolocation=()",
-      "payment=()",
-      "usb=()",
-      "accelerometer=()",
-      "gyroscope=()",
-      "magnetometer=()",
-      "browsing-topics=()",
-    ].join(", "),
-  },
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
-];
-
 const nextConfig: NextConfig = {
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: securityHeaders,
-      },
-    ];
-  },
+  // Security headers live in app/lib/security-headers.ts and are set in
+  // proxy.ts. headers() runs before redirects and is dropped for unmatched
+  // paths on Vercel, so it never reached 404 responses in production. Proxy
+  // runs for those requests and Next copies its response headers onto the
+  // 404. One list, applied once, including pages that miss a route.
   async redirects() {
     return [
       // The previous marketing site. Product, pricing, and account pages now
@@ -62,6 +19,13 @@ const nextConfig: NextConfig = {
       { source: "/solutions/:path*", destination: "/", permanent: true },
       // No blog remains. The changelog is the dated editorial index.
       { source: "/blogs/:path*", destination: "/changelog", permanent: true },
+      // The previous marketing site's privacy policy. Current data practices
+      // live with the CLI documentation.
+      { source: "/legal/privacy", destination: "/docs/privacy", permanent: true },
+      // The previous terms described a hosted product with accounts. That
+      // product is gone, and there is no terms page. Other retired marketing
+      // URLs land on the homepage, which describes the open-source CLI.
+      { source: "/legal/terms", destination: "/", permanent: true },
     ];
   },
 };

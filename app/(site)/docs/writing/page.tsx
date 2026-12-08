@@ -15,7 +15,7 @@ export default function WritingPage() {
   return (
     <>
       <header className="docs-header">
-        <p className="eyebrow">PRACTICE · 02</p>
+        <p className="eyebrow">PRACTICE · 03</p>
         <h1>Writing a handoff</h1>
         <p className="docs-lede">
           The next agent knows only what is in the file. Everything else is
