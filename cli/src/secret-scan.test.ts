@@ -208,6 +208,69 @@ test("masks JSON credential fields and *_SECRET= environment names", () => {
   );
 });
 
+test("already-redacted placeholders do not trigger any detector", () => {
+  const jsonPassword = ["hunter", "2fake"].join("");
+  const original = [
+    `{"password": "${jsonPassword}", "token": "faketoken"}`,
+    `{"api_key": "${fake.credential}"}`,
+    `CLIENT_SECRET=${fake.credential}`,
+    `postgres://demo:${fake.urlPassword}@localhost:5432/app`,
+    `Authorization: Bearer ${fake.bearer}`,
+    fake.github,
+  ].join("\n");
+  const redacted = redactPotentialSecrets(original);
+  assert.deepEqual(scanPotentialSecrets(redacted), []);
+  assert.equal(redactPotentialSecrets(redacted), redacted);
+  for (const value of [jsonPassword, "faketoken", fake.credential, fake.urlPassword, fake.bearer, fake.github]) {
+    assert.ok(!redacted.includes(value), `leaked ${value}`);
+  }
+
+  const placeholders = [
+    "[redacted private key]",
+    "[redacted GitHub token]",
+    "[redacted Slack token]",
+    "[redacted AWS access key]",
+    "[redacted OpenAI-style key]",
+    "[redacted Stripe-style key]",
+    "postgres://demo:[redacted connection URL password]@localhost/db",
+    "Authorization: Bearer [redacted Bearer token]",
+    "[redacted JWT]",
+    `"password": "[redacted JSON password]"`,
+    `"api_key": "[redacted JSON api_key]"`,
+    `"access_token": "[redacted JSON access_token]"`,
+    `"secret": "[redacted JSON secret]"`,
+    `"token": "[redacted JSON token]"`,
+    `"passwd": "[redacted JSON passwd]"`,
+    "CLIENT_SECRET=[redacted environment secret]",
+    "api_key: [redacted credential assignment]",
+  ].join("\n");
+  assert.deepEqual(scanPotentialSecrets(placeholders), []);
+  assert.equal(redactPotentialSecrets(placeholders), placeholders);
+
+  // A real credential beside a placeholder, and a value that only contains
+  // the word "redacted", are still detected.
+  assert.deepEqual(
+    scanPotentialSecrets(
+      [
+        `"password": "[redacted JSON password]"`,
+        `{"token": "${jsonPassword}"}`,
+        `{"secret": "notredactedsecret"}`,
+      ].join("\n"),
+    ),
+    ["JSON credential (line 2)", "JSON credential (line 3)"],
+  );
+  const maskedBeside = redactPotentialSecrets(
+    [
+      `"password": "[redacted JSON password]"`,
+      `{"token": "${jsonPassword}"}`,
+    ].join("\n"),
+  );
+  assert.match(maskedBeside, /"password": "\[redacted JSON password\]"/);
+  assert.match(maskedBeside, /"token": "\[redacted JSON token\]"/);
+  assert.ok(!maskedBeside.includes(jsonPassword));
+  assert.deepEqual(scanPotentialSecrets(maskedBeside), []);
+});
+
 test("masks a final PEM body line shorter than 16 characters", () => {
   const shortLine = "abcd+/=";
   const block = [
