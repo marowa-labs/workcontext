@@ -112,6 +112,18 @@ export const docsSections: DocsSection[] = [
 
 export const docsOrder: DocsLink[] = docsSections.flatMap((section) => section.links);
 
+// Cards on /docs: every guide except the overview, with Start here links last.
+export function docsCardLinks(
+  sections: readonly DocsSection[] = docsSections,
+): DocsLink[] {
+  const overview = sections[0];
+  if (!overview) return [];
+  return sections
+    .filter((section) => section.id !== "start")
+    .flatMap((section) => section.links)
+    .concat(overview.links.filter((link) => link.href !== "/docs"));
+}
+
 export function findDocsIndex(pathname: string): number {
   return docsOrder.findIndex((link) => link.href === pathname);
 }

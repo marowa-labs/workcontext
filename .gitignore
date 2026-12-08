@@ -6,7 +6,8 @@
 .env.backup
 frontend/.env
 backend/.env
-docs/
+# Local research notes. Anchored to the repo root so app/(site)/docs pages are not ignored.
+/docs/
 
 # Legacy local checkpoints
 .workcontext/handoffs/

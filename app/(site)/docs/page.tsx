@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowIcon } from "../../components/Icons";
 import { publishedCliVersion } from "../../lib/cli-version";
-import { docsSections } from "../../lib/docs-nav";
+import { docsCardLinks } from "../../lib/docs-nav";
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -110,23 +110,17 @@ export default function DocsOverview() {
 
         <h2 id="whats-in-these-docs">What is in these docs</h2>
         <div className="docs-cards">
-          {docsSections
-            .filter((section) => section.id !== "start")
-            .flatMap((section) => section.links)
-            .concat(
-              docsSections[0].links.filter((link) => link.href !== "/docs"),
-            )
-            .map((link, index) => (
-              <Link className="docs-card" href={link.href} key={link.href}>
-                <span className="docs-card-index">0{index + 1}</span>
-                <h3>{link.title}</h3>
-                <p>{link.summary}</p>
-                <span className="docs-card-arrow">
-                  Read
-                  <ArrowIcon />
-                </span>
-              </Link>
-            ))}
+          {docsCardLinks().map((link, index) => (
+            <Link className="docs-card" href={link.href} key={link.href}>
+              <span className="docs-card-index">0{index + 1}</span>
+              <h3>{link.title}</h3>
+              <p>{link.summary}</p>
+              <span className="docs-card-arrow">
+                Read
+                <ArrowIcon />
+              </span>
+            </Link>
+          ))}
         </div>
 
         <h2 id="next">Where to start</h2>
