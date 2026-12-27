@@ -183,7 +183,7 @@ export default function HandoffStage() {
 
       <div className="scene-label scene-label-top">
         <span className="scene-label-dot" aria-hidden="true" />
-        {activePhase === 2 ? "RESUME PREVIEW" : "CONCEPT PREVIEW"}
+        {activePhase === 2 ? "RESUME PREVIEW" : "SAMPLE CHECKPOINT"}
       </div>
 
       <motion.div
@@ -280,7 +280,8 @@ export default function HandoffStage() {
       </div>
 
       <figcaption>
-        Click through a sample handoff. This is a concept, not a released feature.
+        Click through a sample checkpoint. The CLI writes the same fields as
+        reviewed Markdown.
       </figcaption>
     </figure>
   );

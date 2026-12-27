@@ -10,7 +10,7 @@ export default function SiteFooter() {
         <WorkContextMark />
         <span>WorkContext</span>
       </Link>
-      <p>Free and open source. Early, and being built in public.</p>
+      <p>Free and open source. MIT licensed.</p>
       <div className="footer-links">
         <Link href="/docs">Docs</Link>
         <Link href="/roadmap">Roadmap</Link>

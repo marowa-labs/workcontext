@@ -1,0 +1,10 @@
+{
+  "objective": "Reject expired refresh tokens in the auth flow.",
+  "currentState": "verifyToken exists. The expired-token assertion in auth.test.ts still fails.",
+  "files": "src/auth.ts: verifyToken present, expiry check unfinished. src/auth.test.ts: expired-token case failing.",
+  "decisions": "Keep jose for Edge runtime compatibility. Do not change the public session cookie API.",
+  "tried": "Increasing the cookie lifetime did not fix validation. Expired tokens were still accepted.",
+  "validation": "npm test\nExpired token was accepted.",
+  "nextAction": "Add the expiry comparison in verifyToken and rerun the expired-token test.",
+  "openQuestions": "Does the same failure occur at the exact expiry boundary?"
+}
