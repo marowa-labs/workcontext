@@ -10,14 +10,14 @@ const repositoryUrl = "https://github.com/marowa-labs/workcontext";
 export const metadata: Metadata = {
   title: "WorkContext — carry the work between sessions",
   description:
-    "An open-source project exploring portable, human-reviewed handoffs for AI-assisted coding work.",
+    "Local, human-reviewed Markdown checkpoints for Claude Code and Codex. No model call. Record decisions and failed attempts so the next session does not repeat them.",
   alternates: {
     canonical: "https://www.workcontext.me/",
   },
   openGraph: {
     title: "WorkContext — carry the work between sessions",
     description:
-      "Portable, human-reviewed context handoffs for AI-assisted coding work.",
+      "Local, human-reviewed Markdown checkpoints for Claude Code and Codex sessions.",
     url: "https://www.workcontext.me/",
     siteName: "WorkContext",
     type: "website",
@@ -74,6 +74,11 @@ const contextFields = [
 
 const installOptions = [
   {
+    name: "npx",
+    platform: "Try without installing",
+    command: "npx --yes @marowa-labs/workcontext --help",
+  },
+  {
     name: "npm",
     platform: "macOS · Linux · Windows",
     command: "npm install --global @marowa-labs/workcontext",
@@ -105,18 +110,18 @@ export default function HomePage() {
       <main id="main">
         <div className="announcement">
           <span className="announcement-dot" aria-hidden="true" />
-          Open source, early build
+          Open source CLI {publishedCliVersion}
           <span className="announcement-divider" aria-hidden="true">
             /
           </span>
-          Experimental CLI prototype
+          Human-reviewed Markdown checkpoints
         </div>
 
         <section className="hero page-width" aria-labelledby="hero-title">
           <div className="hero-copy" data-reveal>
             <p className="eyebrow">
               <span className="accent-square" aria-hidden="true" />
-              Context handoffs for AI-assisted coding
+              Local checkpoints for Claude Code and Codex
             </p>
             <h1 id="hero-title">
               Carry the work.
@@ -124,9 +129,10 @@ export default function HomePage() {
               <span>Not the re-brief.</span>
             </h1>
             <p className="hero-description">
-              WorkContext is an open-source project exploring a portable,
-              human-reviewed way to carry task context between coding sessions
-              and agents.
+              When a Claude Code or Codex session ends, the next one starts
+              without the goal, the decisions, or the attempts that already
+              failed. WorkContext writes a local Markdown checkpoint you review
+              yourself. There is no model call.
             </p>
             <div className="hero-actions">
               <Link className="button button-primary" href="/docs/quickstart">
@@ -139,7 +145,7 @@ export default function HomePage() {
               </Link>
             </div>
             <div className="hero-facts" aria-label="Project facts">
-              <span>Free &amp; open source</span>
+              <span>Zero-LLM</span>
               <span>Review before saving</span>
               <span>Session access is opt-in</span>
             </div>
@@ -167,16 +173,15 @@ export default function HomePage() {
           aria-labelledby="approach-title"
         >
           <div className="section-heading" data-reveal>
-            <p className="eyebrow">THE INTENDED LOOP</p>
+            <p className="eyebrow">THE LOOP</p>
             <h2 id="approach-title">
               Enough context to
               <br />
               <span>keep moving.</span>
             </h2>
             <p className="section-intro">
-              The first experiment is deliberately small: preserve the important
-              parts of a coding task, let a person check them, and make it easier
-              to continue elsewhere.
+              Save the goal, decisions, failed attempts, and next step. Review
+              the Markdown. Resume in a new session or another agent.
             </p>
           </div>
           <div className="steps-grid">
@@ -204,9 +209,9 @@ export default function HomePage() {
                 <span>change the next move.</span>
               </h2>
               <p>
-                A useful handoff should say what “done” means, what was decided,
-                what failed, and where to pick up. This example shows the format;
-                the CLI writes the same structure from your own notes.
+                A useful handoff says what “done” means, what was decided, what
+                failed, and where to pick up. The CLI writes this structure from
+                your notes or from a selected Claude Code or Codex session.
               </p>
               <Link className="text-link" href="/docs/handoff">
                 See the handoff format
@@ -231,7 +236,7 @@ export default function HomePage() {
               </dl>
               <div className="contract-foot">
                 <span>Plain Markdown</span>
-                <span>Reviewed by a person, not generated by a model</span>
+                <span>Reviewed by a person. No model call.</span>
               </div>
             </div>
           </div>
@@ -250,9 +255,9 @@ export default function HomePage() {
               <span>WorkContext CLI.</span>
             </h2>
             <p>
-              The published CLI can draft from a selected Claude Code or Codex
-              session, review excerpts, and deliver a checkpoint to a local
-              waiting receiver or resume a selected persistent session.
+              Try the published CLI in one command, or install it globally.
+              It can draft from a selected Claude Code or Codex session, then
+              resume from the reviewed checkpoint.
             </p>
             <Link className="button button-primary" href="/docs/install">
               Installation guide
@@ -282,8 +287,8 @@ export default function HomePage() {
             </div>
             <p>
               Requires Node.js 20.9 or later. Git is optional. See the{" "}
-              <Link href="/docs/install">installation guide</Link> for the
-              version difference and setup.
+              <Link href="/docs/install">installation guide</Link> for setup
+              details.
             </p>
           </div>
         </section>
@@ -296,12 +301,13 @@ export default function HomePage() {
             aria-labelledby="privacy-title"
           >
             <p className="eyebrow">PRIVACY, BY DEFAULT</p>
-            <h2 id="privacy-title">Local-first is a direction, not a claim.</h2>
+            <h2 id="privacy-title">Runs on your machine.</h2>
             <p>
-              The source build reads only a session log you explicitly select.
-              It keeps bounded excerpts in memory until you save; saved
-              checkpoints may include those excerpts. There is no model call or
-              cloud upload. Local delivery uses a loopback connection.
+              The CLI reads only a session log you explicitly select. It keeps
+              bounded excerpts in memory until you save; saved checkpoints may
+              include those excerpts. WorkContext makes no model call and
+              uploads nothing to a WorkContext service. Local delivery uses a
+              loopback connection.
             </p>
             <span className="card-footnote">
               No project content is submitted through this page.
@@ -314,10 +320,10 @@ export default function HomePage() {
             aria-labelledby="contribute-title"
           >
             <p className="eyebrow">BUILT IN THE OPEN</p>
-            <h2 id="contribute-title">Help shape the first useful version.</h2>
+            <h2 id="contribute-title">Help improve the handoff workflow.</h2>
             <p>
-              Challenge the assumptions, share a handoff format that works,
-              improve the docs, or help test the idea with real coding tasks.
+              Share a checkpoint that worked, improve the docs, or test the CLI
+              with a real Claude Code or Codex task.
             </p>
             <div className="contribute-links">
               <a

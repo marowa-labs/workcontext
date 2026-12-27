@@ -8,12 +8,12 @@ export const metadata: Metadata = {
     template: "%s · WorkContext",
   },
   description:
-    "An open-source project exploring portable, human-reviewed handoffs for AI-assisted coding work.",
+    "Local, human-reviewed Markdown checkpoints for Claude Code and Codex. No model call.",
   applicationName: "WorkContext",
   openGraph: {
     title: "WorkContext — carry the work between sessions",
     description:
-      "Portable, human-reviewed context handoffs for AI-assisted coding work.",
+      "Local, human-reviewed Markdown checkpoints for Claude Code and Codex sessions.",
     url: "https://www.workcontext.me/",
     siteName: "WorkContext",
     type: "website",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "WorkContext — carry the work between sessions",
     description:
-      "Portable, human-reviewed context handoffs for AI-assisted coding work.",
+      "Local, human-reviewed Markdown checkpoints for Claude Code and Codex sessions.",
     images: ["/opengraph-image"],
   },
 };
